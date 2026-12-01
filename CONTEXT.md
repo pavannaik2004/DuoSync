@@ -16,7 +16,7 @@ The single source of truth for project progress. **Read this before starting any
   - *Generator guards:* `pick([])`, `int(min>max)`, `distinctInts` on a too-small range and the ordering 50-try loop have no guards; `pickAnswer`'s avoid-substring can over-filter a pool; weapon register uniqueness checks only the chosen mark; time helpers duplicated in `arithmetic.js` and `ruleFilter.js`; `levelSet` reads `error.message` without checking for non-Errors.
   - *Validation:* a team in the lobby when a window closes still sits through the countdown before being refused; `seed.js` hardcodes bcrypt cost and `seedAdmin` is untested; `seedThemes` overwrite never removes extra templates (Phase 5).
   - *Test gaps:* several tests are weak or fragile (fixed `wait(700)`, vacuous `leaks` on empty payloads, no proof of the retry-key advance, TEAM-7 in countdown/paused untested, validator rejection cases only check non-empty errors).
-  - *Client polish:* React logs a duplicate-key warning (key `1`) when a game starts; it predates the 2026-12-01 motion work (seen with that work stashed) and the clue halves' keys are unique, so the list is elsewhere; empty grid cells are `role=img`; max-teams validator duplicated; delete button shown when teams have entered; Dashboard "Open a challenge" tile is a div; a join-ack error can replace the "Reconnecting…" text.
+  - *Client polish:* empty grid cells are `role=img`; max-teams validator duplicated; delete button shown when teams have entered; Dashboard "Open a challenge" tile is a div; a join-ack error can replace the "Reconnecting…" text.
 
 ## Key documents
 
@@ -360,3 +360,13 @@ Newest entry last. Format: `### YYYY-MM-DD — <title>`, then what was done, the
 - **Game** `components/game/GameFx.jsx` (level banner, answer edge glow + burst), `hooks/useMotion.js` (reduced-motion check, tweened numbers, wrong-answer shake), `LevelBar` animated score with ±N chips, `TimerDisplay` `timer-critical` heartbeat, `HintPanel` `is-ready` glow, `Lobby` zooming countdown and "Go!". `components/fx/Confetti.jsx`.
 - **Site** `styles/motion.css` (loaded after the theme sheets, tokens only): ambient glows, page fade-in (`Layout` keys the outlet by first path segment), button press, role-card claim, chat slide-in.
 - Verify: client lint clean; `check:contrast` 9/9; build OK (main JS 132.4 KB gzip, +6 KB); `npm test` 792/792. Browser walk-through (Playwright + headless Edge, two guests, full 5-level game using the room's answers from the in-memory DB) 22/22 on cyber at 1280 px, and on pirate and tomb at 360 px: lobby music in the theme style, ready/join/countdown/go cues, level banners, wrong pulse + cue, chat cue only for the teammate, correct pulse + confetti + score chip, music silent on results, total climbs monotonically to the real total, stars 0→1→2→3, tally/lock/star/fanfare cues, no horizontal scroll, Skip, reduced motion, music switch persists. Found and fixed during it: results opened scrolled down (count-up off-screen), Skip overlapping a long theme name at 360 px.
+
+### 2026-12-01 — Fix: old clues and hints stacking up level after level
+
+- The user reported that each new level's clue (and hint) appeared under the previous ones instead of replacing them.
+- Cause: in `GameScreen.jsx` the clue card, `HintPanel` and `AnswerBox` were siblings all keyed `clue.order`. Duplicate keys break React's reconciliation, so old siblings were never removed (this was the "duplicate key `1`" warning listed as a minor; it predates the motion work). Fix: one keyed `<Fragment key={clue.order}>` around the whole level; the children have no keys.
+- Verify: the browser walk-through gained two checks (exactly 1 clue card, 1 hint panel and 1 answer box on both screens at every level; no duplicate-key warnings): 24/24 with the fix; with the old file restored they fail (clue cards 2→5 by the last level, 66 warnings). Client lint clean.
+
+### 2026-12-01 — Music off by default
+
+- At the user's request, music now starts off (`SoundContext`: `readFlag(MUSIC_KEY, false)`); players turn it on with the header switch, and a device that already chose keeps its choice. D110 updated. Sound effects are unchanged (on by default, D98).

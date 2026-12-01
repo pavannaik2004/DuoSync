@@ -29,12 +29,13 @@ const TAPPABLE = '.btn, .game-tab';
 
 /**
  * AUDIO-2 (D98): a mute flag remembered on the device, sound on until the player chooses.
- * Music (D110) has its own switch, also remembered; muting the sound silences it too.
+ * Music (D110) has its own switch, off until the player turns it on, also remembered;
+ * muting the sound silences it too.
  * Nothing plays before the first pointer or key press, which is when the audio is unlocked.
  */
 export function SoundProvider({ children }) {
   const [muted, setMuted] = useState(() => readFlag(MUTE_KEY, false));
-  const [musicOn, setMusicOn] = useState(() => readFlag(MUSIC_KEY, true));
+  const [musicOn, setMusicOn] = useState(() => readFlag(MUSIC_KEY, false));
   const mutedRef = useRef(muted);
 
   useEffect(() => {

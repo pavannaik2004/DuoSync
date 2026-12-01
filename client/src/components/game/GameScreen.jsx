@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import ConfirmButton from '../ConfirmButton';
 import ClueView from '../clues/ClueView';
 import TimerDisplay from './TimerDisplay';
@@ -96,20 +96,23 @@ export default function GameScreen({ state, actions }) {
       <div className="game-panels" data-tab={tab}>
         <section id="panel-clue" className={`panel panel-clue role-${(me.role || 'a').toLowerCase()}`} aria-labelledby="tab-clue">
           {clue ? (
-            <>
+            // One key for the whole level: the clue, hint and answer box are replaced together
+            // when the next level opens. (Keying each sibling with the same order made React
+            // keep old clues and hints on screen.)
+            <Fragment key={clue.order}>
               <p className="clue-kicker">
                 Level {clue.order}: {clue.title}
                 {myRole && <span className="clue-role">Your half as {myRole.name}</span>}
               </p>
-              <div className="clue-card" key={clue.order}>
+              <div className="clue-card">
                 <ClueView clue={clue.clue} />
               </div>
               <p className="form-note">Your teammate sees a different half. Describe yours in the chat.</p>
-              {clue.hint && <HintPanel key={clue.order} hint={clue.hint} disabled={paused} onReveal={() => actions.revealHint(clue.order)} />}
+              {clue.hint && <HintPanel hint={clue.hint} disabled={paused} onReveal={() => actions.revealHint(clue.order)} />}
               <div ref={answerRef}>
-                <AnswerBox key={clue.order} order={clue.order} disabled={paused} onSubmit={(answer) => actions.submit(clue.order, answer)} />
+                <AnswerBox order={clue.order} disabled={paused} onSubmit={(answer) => actions.submit(clue.order, answer)} />
               </div>
-            </>
+            </Fragment>
           ) : (
             <p className="form-note">Waiting for the next level…</p>
           )}
