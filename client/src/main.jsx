@@ -16,6 +16,8 @@ import './styles/themes/haunted.css';
 import './styles/themes/tomb.css';
 import './styles/themes/arcane.css';
 import './styles/themes/polar.css';
+// D111: motion uses only theme tokens, so it loads after the theme sheets.
+import './styles/motion.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

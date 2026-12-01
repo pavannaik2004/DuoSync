@@ -1,12 +1,14 @@
 import { Suspense } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import StatusMessage from './StatusMessage';
-import MuteToggle from './MuteToggle';
+import MuteToggle, { MusicToggle } from './MuteToggle';
 import { useAuth } from '../context/useAuth';
 
 export default function Layout() {
   const { status, user, guest, logout } = useAuth();
   const navigate = useNavigate();
+  // Pages fade in when the first path segment changes; nested admin routes keep their layout.
+  const section = useLocation().pathname.split('/')[1] || 'home';
 
   function handleLogout() {
     logout();
@@ -15,6 +17,7 @@ export default function Layout() {
 
   return (
     <>
+      <div className="ambient" aria-hidden="true"><span /><span /><span /></div>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
         <Link to={status === 'anon' ? '/' : '/dashboard'} className="wordmark" aria-label="DuoSync home">
@@ -47,12 +50,15 @@ export default function Layout() {
               <Link className="btn btn-primary" to="/signup">Sign up</Link>
             </>
           )}
+          <MusicToggle />
           <MuteToggle />
         </nav>
       </header>
       <main id="main" className="site-main" tabIndex={-1}>
         <Suspense fallback={<StatusMessage kind="loading" message="Loading…" />}>
-          <Outlet />
+          <div key={section} className="route-enter">
+            <Outlet />
+          </div>
         </Suspense>
       </main>
     </>

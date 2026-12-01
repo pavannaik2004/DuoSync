@@ -8,7 +8,7 @@ import Results from './Results';
 import useAttempt from '../../hooks/useAttempt';
 import useThemeStyle from '../../hooks/useThemeStyle';
 import { useSound } from '../../context/useSound';
-import { cuesFor } from '../../game/soundCues';
+import { cuesFor, musicMoodFor } from '../../game/soundCues';
 
 /**
  * The lobby, the game and the results of one attempt. `target` is what useAttempt
@@ -19,14 +19,22 @@ export default function AttemptScreen({
 }) {
   const { state, connection, error, actions, retry } = useAttempt(target);
   useThemeStyle(state?.theme?.styleKey);
-  const { play } = useSound();
+  const { play, setScene } = useSound();
   const previous = useRef(null);
 
   // AUDIO-1: compare each new state with the last one and play what changed (D99).
   useEffect(() => {
-    cuesFor(previous.current, state).forEach(play);
+    cuesFor(previous.current, state).forEach((cue) => play(cue, cue === 'clock' ? Math.ceil(state.remainingMs / 1000) : undefined));
     previous.current = state;
   }, [state, play]);
+
+  // D110: the theme's music, in the mood of the moment; silence on results and on leaving.
+  const mood = musicMoodFor(state);
+  const style = state?.theme?.styleKey || 'default';
+  useEffect(() => {
+    setScene(mood ? { style, mood } : null);
+  }, [mood, style, setScene]);
+  useEffect(() => () => setScene(null), [setScene]);
 
   if (error && !state) {
     return (

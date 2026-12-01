@@ -22,7 +22,7 @@ export default function HintPanel({ hint, onReveal, disabled }) {
   else body = <p className="form-note">Hint unlocks 90 seconds into the level</p>;
 
   return (
-    <aside className="hint-panel" aria-label="Hint">
+    <aside className={`hint-panel${hint.ready && !hint.text ? ' is-ready' : ''}`} aria-label="Hint">
       <h3>Hint</h3>
       <div aria-live="polite">{body}</div>
       {error && <p className="form-error" role="alert">{error}</p>}

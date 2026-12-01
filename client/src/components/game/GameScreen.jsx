@@ -9,6 +9,8 @@ import HintPanel from './HintPanel';
 import Board from './Board';
 import ChatPanel from './ChatPanel';
 import PauseBanner from './PauseBanner';
+import { AnswerPulse, LevelBanner } from './GameFx';
+import { useWrongShake } from '../../hooks/useMotion';
 import { attemptShape, gameActionsShape } from './gameShapes';
 
 // TIME-2 warnings, announced once each to screen readers (the timer itself is aria-live off).
@@ -35,6 +37,8 @@ export default function GameScreen({ state, actions }) {
   const paused = Boolean(state.pause?.clockStopped);
   const [announcement, setAnnouncement] = useState('');
   const lastMs = useRef(state.remainingMs);
+  const answerRef = useRef(null);
+  useWrongShake(answerRef, state.lastResult);
 
   useEffect(() => {
     const before = lastMs.current;
@@ -58,6 +62,8 @@ export default function GameScreen({ state, actions }) {
 
   return (
     <div className="game">
+      {clue && <LevelBanner order={clue.order} title={clue.title} />}
+      <AnswerPulse result={state.lastResult} />
       <header className="game-head">
         <h1>{theme.name}</h1>
         <TimerDisplay remainingMs={state.remainingMs} totalMs={theme.timerMinutes * 60000} paused={paused} />
@@ -100,7 +106,9 @@ export default function GameScreen({ state, actions }) {
               </div>
               <p className="form-note">Your teammate sees a different half. Describe yours in the chat.</p>
               {clue.hint && <HintPanel key={clue.order} hint={clue.hint} disabled={paused} onReveal={() => actions.revealHint(clue.order)} />}
-              <AnswerBox key={clue.order} order={clue.order} disabled={paused} onSubmit={(answer) => actions.submit(clue.order, answer)} />
+              <div ref={answerRef}>
+                <AnswerBox key={clue.order} order={clue.order} disabled={paused} onSubmit={(answer) => actions.submit(clue.order, answer)} />
+              </div>
             </>
           ) : (
             <p className="form-note">Waiting for the next level…</p>

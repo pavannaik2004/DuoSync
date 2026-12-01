@@ -18,12 +18,13 @@ export default class TimerDisplay extends Component {
   render() {
     const { remainingMs, totalMs, paused } = this.props;
     const low = remainingMs !== null && remainingMs <= 60000;
+    const critical = !paused && remainingMs !== null && remainingMs > 0 && remainingMs <= 10000;
     const text = remainingMs === null ? '--:--' : TimerDisplay.format(remainingMs);
     const label = paused ? 'Paused' : 'Time left';
     const left = remainingMs === null || !totalMs ? 1 : Math.min(1, Math.max(0, remainingMs / totalMs));
     return (
       <div
-        className={`timer${low ? ' timer-low' : ''}${paused ? ' timer-paused' : ''}`}
+        className={`timer${low ? ' timer-low' : ''}${critical ? ' timer-critical' : ''}${paused ? ' timer-paused' : ''}`}
         role="timer"
         aria-live="off"
         aria-label={`${label} ${text}`}

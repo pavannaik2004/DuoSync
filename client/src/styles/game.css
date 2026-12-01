@@ -419,7 +419,7 @@
 .results-total { margin: 0; font-size: 1.25rem; }
 .results-total strong { font-family: var(--font-display); font-size: 3rem; color: var(--role-b); }
 .stars { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
-.stars span:first-child { font-size: 1.75rem; color: var(--role-b); letter-spacing: 0.1em; }
+/* .stars > .star-row is styled in motion.css (the one-by-one reveal). */
 .results-table th, .results-table td { padding-inline: var(--space-2); }
 .results-table tbody th { white-space: normal; overflow-wrap: normal; }
 .results-table thead th, .results-table td { overflow-wrap: normal; }

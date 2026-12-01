@@ -1,7 +1,40 @@
+import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { levelBarShape } from './gameShapes';
+import { useTweenedNumber } from '../../hooks/useMotion';
 
 const STATE_TEXT = { solved: 'Solved', current: 'Current level', locked: 'Locked' };
+
+/** The running score: it counts to each new value, with a floating +N or −N chip (D111). */
+function Score({ score }) {
+  const shown = useTweenedNumber(score, 700);
+  const [chip, setChip] = useState(null);
+  const last = useRef(score);
+
+  useEffect(() => {
+    const delta = score - last.current;
+    last.current = score;
+    if (!delta) return undefined;
+    setChip({ key: Date.now(), delta });
+    const timer = setTimeout(() => setChip(null), 1400);
+    return () => clearTimeout(timer);
+  }, [score]);
+
+  return (
+    <p className="score">
+      <span>Score</span>
+      <strong aria-hidden="true">{shown}</strong>
+      <strong className="visually-hidden">{score}</strong>
+      {chip && (
+        <span key={chip.key} className={`score-chip ${chip.delta > 0 ? 'is-up' : 'is-down'}`} aria-hidden="true">
+          {chip.delta > 0 ? `+${chip.delta}` : `−${-chip.delta}`}
+        </span>
+      )}
+    </p>
+  );
+}
+
+Score.propTypes = { score: PropTypes.number.isRequired };
 
 /** GAME-9: the 5 levels, each solved (with points), current or locked, plus the running score. */
 export default function LevelBar({ levels, score }) {
@@ -26,7 +59,7 @@ export default function LevelBar({ levels, score }) {
           </li>
         ))}
       </ol>
-      <p className="score"><span>Score</span> <strong>{score}</strong></p>
+      <Score score={score} />
     </div>
   );
 }

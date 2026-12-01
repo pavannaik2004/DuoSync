@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import RoleCard from './RoleCard';
+import { useSound } from '../../context/useSound';
 import ChatPanel from './ChatPanel';
 import { attemptShape, gameActionsShape } from './gameShapes';
 
@@ -45,6 +46,21 @@ function InviteBox({ code }) {
 
 InviteBox.propTypes = { code: PropTypes.string.isRequired };
 
+/** A beep for each countdown second and a rising "go" at zero (D110). */
+function useCountdownBeeps(seconds) {
+  const { play } = useSound();
+  const last = useRef(null);
+  useEffect(() => {
+    if (seconds === null) {
+      last.current = null;
+      return;
+    }
+    if (seconds === last.current) return;
+    last.current = seconds;
+    play(seconds === 0 ? 'go' : 'countdown');
+  }, [seconds, play]);
+}
+
 /**
  * Team lobby (LOBBY-1..5): roles, presence, ready state, the 5-second countdown,
  * the one-attempt warning and team chat.
@@ -53,6 +69,7 @@ export default function Lobby({ state, actions }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const seconds = useSecondsUntil(state.status === 'countdown' ? state.countdownEndsAt : null);
+  useCountdownBeeps(seconds);
   const { theme, players, me } = state;
   const mine = players.find((p) => p.id === me.id);
   const partner = players.find((p) => p.id !== me.id);
@@ -104,7 +121,9 @@ export default function Lobby({ state, actions }) {
 
         {state.status === 'countdown' ? (
           <div className="countdown" role="status">
-            <p className="countdown-number" aria-live="assertive">{seconds}</p>
+            <p className="countdown-number" aria-live="assertive">
+              <span key={seconds} className={seconds === 0 ? 'is-go' : undefined}>{seconds === 0 ? 'Go!' : seconds}</span>
+            </p>
             <p>Starting… Either of you can still cancel.</p>
             <button type="button" className="btn btn-danger" onClick={() => run(actions.cancel)} disabled={busy}>Cancel</button>
           </div>

@@ -1,0 +1,231 @@
+/*
+ * Motion (D111): ambient background, page and control micro-motion, the lobby countdown,
+ * in-game feedback and the results reveal. Loaded after the theme sheets, so every colour
+ * here is a theme token. The reduced-motion rule in base.css cuts every animation and
+ * transition to an instant; the JS effects check the same preference and skip themselves.
+ */
+
+/* ---------- Ambient background: three slow, theme-tinted glows behind everything ---------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --ambient: 0.13;
+}
+[data-theme='noir'] .ambient,
+[data-theme='pirate'] .ambient,
+[data-theme='polar'] .ambient,
+[data-theme='tomb'] .ambient { --ambient: 0.07; }
+.ambient span {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  opacity: var(--ambient);
+  background: radial-gradient(circle, var(--role-a), transparent 62%);
+  will-change: transform;
+}
+.ambient span:nth-child(1) { top: -35vmax; left: -25vmax; animation: drift-1 46s ease-in-out infinite alternate; }
+.ambient span:nth-child(2) { bottom: -40vmax; right: -30vmax; background: radial-gradient(circle, var(--role-b), transparent 62%); animation: drift-2 58s ease-in-out infinite alternate; }
+.ambient span:nth-child(3) { top: 30%; left: 40%; width: 45vmax; height: 45vmax; opacity: calc(var(--ambient) * 0.6); animation: drift-3 70s ease-in-out infinite alternate; }
+@keyframes drift-1 { to { transform: translate(35vw, 30vh) scale(1.15); } }
+@keyframes drift-2 { to { transform: translate(-30vw, -25vh) scale(0.9); } }
+@keyframes drift-3 { 50% { transform: translate(-25vw, 15vh) scale(1.2); } to { transform: translate(10vw, -20vh); } }
+
+/* ---------- Pages and controls ---------- */
+/* `backwards`, not `both`: once in place the wrapper has no transform, so fixed overlays stay fixed. */
+.route-enter { animation: route-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes route-in { from { opacity: 0; transform: translateY(10px); } }
+
+.btn { transition: transform 120ms ease, border-color 150ms ease, box-shadow 200ms ease, background-color 150ms ease; }
+.btn:not(:disabled):active { transform: translateY(1px) scale(0.97); }
+.btn-primary:not(:disabled):hover,
+.btn-role:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 22px -10px var(--role-a); }
+.btn-role:not(:disabled):hover { box-shadow: 0 8px 22px -10px var(--role); }
+
+.mute-toggle.is-playing svg { animation: note-bob 2.6s ease-in-out infinite; }
+@keyframes note-bob { 0%, 100% { transform: none; } 25% { transform: translateY(-2px) rotate(-6deg); } 75% { transform: translateY(1px) rotate(4deg); } }
+
+.half-a { animation: lock-in-a 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lock-in-a { from { transform: translateX(-0.4em); opacity: 0; } }
+.steps li { transition: transform 250ms ease; }
+.steps li:hover { transform: translateY(-3px); }
+
+/* ---------- Lobby ---------- */
+.role-card { transition: transform 200ms ease, box-shadow 300ms ease, border-color 200ms ease; }
+.role-card.is-mine { box-shadow: inset 0 0 0 1px var(--role), 0 14px 34px -18px var(--role); animation: card-claim 450ms cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes card-claim { 0% { transform: scale(0.97); } 55% { transform: scale(1.02); } 100% { transform: none; } }
+.badge-ok { animation: pop-in 380ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes pop-in { from { transform: scale(0.3); opacity: 0; } }
+.presence.is-online::before { animation: presence-ping 2.4s ease-out infinite; }
+@keyframes presence-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); } 70%, 100% { box-shadow: 0 0 0 6px transparent; } }
+
+.countdown { border: 2px solid var(--role-b); animation: countdown-glow 1s ease-in-out infinite; }
+@keyframes countdown-glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--role-b) 30%, transparent), 0 0 28px -6px var(--role-b); } }
+.countdown-number { min-width: 2.4ch; text-align: center; }
+.countdown-number span { display: inline-block; animation: count-zoom 1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.countdown-number .is-go { color: var(--ok); animation-name: go-burst; }
+@keyframes count-zoom { 0% { transform: scale(2.4); opacity: 0; } 22% { transform: scale(1); opacity: 1; } 85% { opacity: 1; } 100% { transform: scale(0.8); opacity: 0.35; } }
+@keyframes go-burst { 0% { transform: scale(0.4); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+
+/* ---------- In game ---------- */
+.level-current { animation: level-breathe 2.6s ease-in-out infinite; }
+@keyframes level-breathe { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 22%, transparent); } }
+
+.score { position: relative; }
+.score .score-chip {
+  position: absolute;
+  right: 0;
+  top: -0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  pointer-events: none;
+  animation: chip-float 1400ms ease-out forwards;
+}
+.score .score-chip.is-up { color: var(--ok); }
+.score .score-chip.is-down { color: var(--danger); }
+@keyframes chip-float {
+  0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+  15% { opacity: 1; transform: none; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-18px); }
+}
+
+.timer-value { display: inline-block; }
+.timer.timer-critical .timer-value { color: var(--danger); animation: heartbeat 1s ease-in-out infinite; }
+@keyframes heartbeat { 0%, 60%, 100% { transform: none; } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+
+.hint-panel.is-ready { border-style: solid; border-color: var(--role-b); animation: hint-glow 1.6s ease-in-out 3; }
+@keyframes hint-glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--role-b) 35%, transparent), 0 0 26px -6px var(--role-b); } }
+
+.chat-msg, .chat-system { animation: chat-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+/* The level banner sweeps in, holds, and sweeps out. */
+.level-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-items: start;
+  padding-top: 24vh;
+  pointer-events: none;
+  overflow: hidden;
+}
+.level-banner-band {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface-2) 94%, transparent) 18% 82%, transparent);
+  border-block: 2px solid var(--role-a);
+  box-shadow: 0 0 40px -10px var(--role-a);
+  animation: banner-sweep 2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.level-banner-kicker { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--role-b); }
+.level-banner-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 6vw, 3rem); line-height: 1.1; text-align: center; }
+@keyframes banner-sweep {
+  0% { transform: translateX(-100%) skewX(-14deg); opacity: 0; }
+  16% { transform: none; opacity: 1; }
+  80% { transform: none; opacity: 1; }
+  100% { transform: translateX(70%) skewX(14deg); opacity: 0; }
+}
+
+/* A glow at the screen's edges answers each answer. */
+.screen-pulse { position: fixed; inset: 0; z-index: 39; pointer-events: none; animation: edge-pulse 900ms ease-out both; }
+.screen-pulse.is-correct { box-shadow: inset 0 0 140px 24px color-mix(in srgb, var(--ok) 50%, transparent); }
+.screen-pulse.is-wrong { box-shadow: inset 0 0 140px 24px color-mix(in srgb, var(--danger) 50%, transparent); }
+@keyframes edge-pulse { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Confetti ---------- */
+.confetti { position: fixed; inset: 0; z-index: 41; overflow: hidden; pointer-events: none; }
+.confetti-bit {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--colour);
+  opacity: 0;
+  animation: confetti-fly var(--dur) var(--delay) forwards;
+}
+.confetti-top .confetti-bit { top: 20%; }
+.confetti-bit.is-dot { width: 9px; height: 9px; border-radius: 50%; }
+.confetti-bit.is-strip { width: 4px; height: 17px; }
+@keyframes confetti-fly {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(0.5); animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1); }
+  30% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(calc(var(--spin) * 0.35)) scale(1); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1.3), var(--fall)) rotate(var(--spin)) scale(1); }
+}
+
+/* ---------- Results reveal ---------- */
+.results-head { position: relative; }
+.results-head h1 { animation: headline-drop 700ms cubic-bezier(0.3, 1.5, 0.5, 1) 150ms both; }
+.results-timed_out .results-head h1 { animation: headline-drop 700ms cubic-bezier(0.3, 1.5, 0.5, 1) 150ms both, wrong-shake 420ms ease-in-out 850ms; }
+@keyframes headline-drop { from { opacity: 0; transform: translateY(-28px) scale(1.2); } }
+.results-skip { margin-top: var(--space-2); animation: route-in 300ms ease-out 1s backwards; }
+
+.results-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.total-figure { position: relative; display: inline-block; }
+.total-figure strong { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; }
+.total-figure.is-landed strong { animation: total-land 560ms cubic-bezier(0.3, 1.6, 0.5, 1); text-shadow: 0 0 26px color-mix(in srgb, var(--role-b) 55%, transparent); }
+.total-figure.is-landed::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7rem;
+  height: 7rem;
+  margin: -3.5rem 0 0 -3.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--role-b);
+  pointer-events: none;
+  animation: ring-out 750ms ease-out forwards;
+}
+@keyframes total-land { 0% { transform: none; } 35% { transform: scale(1.35); } 100% { transform: none; } }
+@keyframes ring-out { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+.tally-bump {
+  position: absolute;
+  left: 100%;
+  top: 0.2rem;
+  margin-left: var(--space-2);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  color: var(--ok);
+  pointer-events: none;
+  animation: bump-up 650ms ease-out forwards;
+}
+@keyframes bump-up { 0% { opacity: 0; transform: translateY(12px); } 30% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+.tally-row { opacity: 0.3; transition: opacity 250ms ease; }
+.tally-row.is-in { opacity: 1; animation: row-flash 700ms ease-out; }
+@keyframes row-flash { from { background: color-mix(in srgb, var(--role-b) 26%, transparent); } }
+
+.stars > .star-row { display: inline-flex; gap: 0.2em; font-size: 2.25rem; line-height: 1; letter-spacing: 0; color: var(--muted); }
+.star { position: relative; display: inline-block; }
+.star.is-waiting { opacity: 0.15; transform: scale(0.6); }
+.star.is-earned { color: var(--role-b); text-shadow: 0 0 18px color-mix(in srgb, var(--role-b) 60%, transparent); animation: star-pop 620ms cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.star.is-empty { opacity: 0.5; animation: star-dud 320ms ease-out both; }
+.star-burst {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--role-b) 70%, transparent) 0 18%, transparent 62%);
+  pointer-events: none;
+  animation: ring-out 750ms ease-out forwards;
+}
+@keyframes star-pop { 0% { transform: scale(0) rotate(-140deg); opacity: 0; } 60% { transform: scale(1.45) rotate(12deg); opacity: 1; } 100% { transform: none; } }
+@keyframes star-dud { from { transform: scale(0.5); opacity: 0; } }
+.stars-text { animation: route-in 400ms ease-out backwards; }
+
+.results-later { display: grid; gap: var(--space-4); transition: opacity 500ms ease, transform 500ms ease; }
+/* Hidden only to the eye while the reveal runs: screen readers and the keyboard still reach it. */
+.results-later:not(.is-shown):not(:focus-within) { opacity: 0; transform: translateY(10px); }
+/* The headline takes focus when the results open (for screen readers); no ring for that. */
+.results-head h1:focus { outline: none; }
