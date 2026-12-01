@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuoSync Project Notes</title>
+<style>
+  :root {
+    --ink: #1c2233;
+    --ink-soft: #4a5268;
+    --muted: #6b7388;
+    --line: #d9dde7;
+    --line-soft: #eceef4;
+    --paper: #ffffff;
+    --panel: #f6f7fb;
+    --teal: #1f9c8f;
+    --teal-soft: #e3f4f2;
+    --amber: #d9861c;
+    --amber-soft: #fbf0e0;
+    --navy: #1b2140;
+    --red: #c2453d;
+    --red-soft: #fbe9e7;
+    --green: #2f8a4c;
+    --green-soft: #e6f4ea;
+    --code-bg: #f3f4f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e7e9f1; --ink-soft: #bcc2d3; --muted: #9aa1b5; --line: #343b55; --line-soft: #2a3048;
+      --paper: #151a2c; --panel: #1d2338; --teal-soft: #173a3a; --amber-soft: #3a2e1a; --navy: #0f1324;
+      --red-soft: #3a1f1d; --green-soft: #1b3324; --code-bg: #1f2540;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e7e9f1; --ink-soft: #bcc2d3; --muted: #9aa1b5; --line: #343b55; --line-soft: #2a3048;
+    --paper: #151a2c; --panel: #1d2338; --teal-soft: #173a3a; --amber-soft: #3a2e1a; --navy: #0f1324;
+    --red-soft: #3a1f1d; --green-soft: #1b3324; --code-bg: #1f2540;
+  }
+  @media print { :root { color-scheme: light; } }
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #6b7388; }
+    @bottom-left { content: "DuoSync — Project Notes"; font: 9pt "Segoe UI", Arial, sans-serif; color: #6b7388; }
+  }
+  @page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 10.5pt/1.55 "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 180mm; margin: 0 auto; padding: 0 16px; }
+  @media print { main { max-width: none; padding: 0; } }
+
+  h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; margin: 0; }
+  h2 {
+    font-size: 19pt; font-weight: 700; letter-spacing: -0.01em;
+    padding-top: 4px; margin: 0 0 4px;
+  }
+  h2 .num { color: var(--teal); margin-right: 8px; }
+  .section { break-before: page; padding-top: 2mm; }
+  .section-lead { color: var(--ink-soft); font-size: 11pt; margin: 2px 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 13pt; font-weight: 650; margin: 18px 0 6px; break-after: avoid; }
+  h4 { font-size: 11pt; font-weight: 650; margin: 12px 0 4px; break-after: avoid; color: var(--ink-soft); }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  li > ul { margin: 2px 0 2px; }
+  a { color: var(--teal); text-decoration: none; }
+  strong { font-weight: 650; }
+
+  code, pre, .mono { font-family: "Cascadia Code", Consolas, "Courier New", monospace; }
+  code { font-size: 0.88em; background: var(--code-bg); padding: 0.5px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line-soft); border-left: 3px solid var(--teal);
+    padding: 9px 12px; border-radius: 4px; font-size: 8.4pt; line-height: 1.45;
+    white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 12px; break-inside: avoid;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  pre .c { color: var(--muted); }
+  .file { font-size: 8.5pt; color: var(--muted); margin: 10px 0 -4px; font-family: "Cascadia Code", Consolas, monospace; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 9.2pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; font-weight: 650; background: var(--panel); border-bottom: 2px solid var(--line); padding: 5px 7px; }
+  td { border-bottom: 1px solid var(--line-soft); padding: 4px 7px; vertical-align: top; }
+  td code { font-size: 0.85em; }
+  .t-narrow td:first-child { white-space: nowrap; }
+
+  .callout { border-radius: 6px; padding: 10px 13px; margin: 10px 0 14px; break-inside: avoid; border: 1px solid var(--line); background: var(--panel); }
+  .callout.key { background: var(--teal-soft); border-color: transparent; border-left: 4px solid var(--teal); }
+  .callout.warn { background: var(--amber-soft); border-color: transparent; border-left: 4px solid var(--amber); }
+  .callout.bad { background: var(--red-soft); border-color: transparent; border-left: 4px solid var(--red); }
+  .callout .label { display: block; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 3px; }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+  .tag { display: inline-block; font-size: 7.8pt; font-weight: 650; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+  .tag.ok { background: var(--green-soft); color: var(--green); }
+  .tag.wip { background: var(--amber-soft); color: var(--amber); }
+  .tag.no { background: var(--panel); color: var(--muted); border: 1px solid var(--line); }
+  .tag.a { background: var(--teal-soft); color: var(--teal); }
+  .tag.b { background: var(--amber-soft); color: var(--amber); }
+
+  /* ---------- Cover ---------- */
+  .cover { min-height: 255mm; display: flex; flex-direction: column; padding-top: 28mm; }
+  .wordmark { font-size: 46pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+  .wordmark .d { color: var(--teal); } .wordmark .s { color: var(--amber); }
+  .cover h1 { font-size: 22pt; font-weight: 600; margin-top: 14px; color: var(--ink); }
+  .cover .sub { font-size: 12pt; color: var(--ink-soft); margin-top: 8px; max-width: 135mm; }
+  .cover-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18mm; }
+  .stat { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: var(--panel); }
+  .stat b { display: block; font-size: 20pt; font-weight: 750; color: var(--navy); line-height: 1.1; }
+  :root[data-theme="dark"] .stat b { color: var(--ink); }
+  .stat span { font-size: 8.8pt; color: var(--ink-soft); }
+  .cover-meta { margin-top: auto; border-top: 2px solid var(--line); padding-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; font-size: 9.5pt; color: var(--ink-soft); }
+  .cover-meta b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- TOC ---------- */
+  .toc { columns: 2; column-gap: 28px; margin-top: 10px; }
+  .toc a { display: block; color: var(--ink); padding: 4px 0; border-bottom: 1px dotted var(--line); break-inside: avoid; font-size: 10.5pt; }
+  .toc a span { color: var(--teal); font-weight: 700; display: inline-block; width: 26px; }
+  .toc a small { display: block; color: var(--muted); font-size: 8.5pt; padding-left: 26px; }
+
+  /* ---------- Figures ---------- */
+  figure { margin: 10px 0 14px; break-inside: avoid; }
+  figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 5px; }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 5px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .crop { overflow: hidden; aspect-ratio: 760 / 720; border: 1px solid var(--line); border-radius: 5px; }
+  .crop img { width: 168.42%; max-width: none; border: 0; border-radius: 0; }
+  @media (max-width: 600px) { .pair, .cover-grid { grid-template-columns: 1fr 1fr; } .toc { columns: 1; } }
+
+  /* ---------- Diagrams ---------- */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 10px 0 14px; break-inside: avoid; flex-wrap: wrap; row-gap: 8px; }
+  .flow .box { flex: 1 1 0; min-width: 88px; border: 1.5px solid var(--line); border-radius: 6px; padding: 7px 9px; background: var(--paper); font-size: 8.8pt; }
+  .flow .box b { display: block; font-size: 9.3pt; margin-bottom: 2px; }
+  .flow .box small { color: var(--ink-soft); display: block; line-height: 1.35; }
+  .flow .arrow { flex: 0 0 18px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13pt; }
+  .box.t { border-color: var(--teal); background: var(--teal-soft); }
+  .box.a { border-color: var(--amber); background: var(--amber-soft); }
+  .box.n { border-color: var(--navy); }
+  .box.g { border-color: var(--green); background: var(--green-soft); }
+  .box.r { border-color: var(--red); background: var(--red-soft); }
+
+  .arch { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 14px; margin: 10px 0 16px; break-inside: avoid; align-items: stretch; }
+  .tier { border: 1.5px solid var(--line); border-radius: 8px; padding: 10px; background: var(--panel); position: relative; }
+  .tier h4 { margin: 0 0 6px; color: var(--ink); font-size: 10pt; }
+  .tier .host { position: absolute; top: -9px; right: 10px; font-size: 7.6pt; background: var(--navy); color: #fff; padding: 1px 8px; border-radius: 9px; }
+  .tier .inner { border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; margin: 5px 0; background: var(--paper); font-size: 8.6pt; }
+  .tier .inner b { font-size: 8.8pt; }
+  .wire { font-size: 8.3pt; color: var(--ink-soft); text-align: center; margin: -4px 0 14px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .two > div { break-inside: avoid; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 14px; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; break-inside: avoid; background: var(--paper); }
+  .card h4 { margin: 0 0 3px; color: var(--ink); }
+  .card p { font-size: 9pt; color: var(--ink-soft); margin: 0; }
+
+  .theme { border: 1px solid var(--line); border-radius: 7px; margin: 0 0 12px; break-inside: avoid; overflow: hidden; }
+  .theme header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 7px 11px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .theme header b { font-size: 10.8pt; }
+  .theme header span { font-size: 8.6pt; color: var(--ink-soft); text-align: right; }
+  .theme table { margin: 0; font-size: 8.7pt; }
+  .theme td, .theme th { padding: 3px 9px; }
+  .theme .finale { padding: 5px 11px; font-size: 8.8pt; color: var(--ink-soft); border-top: 1px solid var(--line-soft); }
+
+  .qa { break-inside: avoid; margin: 0 0 10px; border-left: 3px solid var(--line); padding-left: 11px; }
+  .qa .q { font-weight: 650; margin-bottom: 2px; }
+  .qa .q::before { content: "Q. "; color: var(--teal); }
+  .qa p { margin: 0; color: var(--ink-soft); }
+
+  .formula { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 13pt; text-align: center; padding: 10px; background: var(--panel); border-radius: 6px; margin: 8px 0 12px; break-inside: avoid; }
+  .avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===================================================== COVER -->
+<section class="cover">
+  <div class="wordmark"><span class="d">Duo</span><span class="s">Sync</span></div>
+  <h1>Project Notes: Everything, In and Out</h1>
+  <p class="sub">A collaborative digital escape room for teams of two, where every puzzle is split between the partners and can only be solved by talking it through.</p>
+  <p class="sub" style="font-size:10.5pt;margin-top:14px">Experiential Learning project · Full Stack Application Development (MCA261IA) · MERN + Socket.io</p>
+
+  <div class="cover-grid">
+    <div class="stat"><b>8</b><span>themes, each with 5 levels</span></div>
+    <div class="stat"><b>11</b><span>puzzle mechanics with generators and solvers</span></div>
+    <div class="stat"><b>6</b><span>clue display types</span></div>
+    <div class="stat"><b>483</b><span>backend tests in 28 suites</span></div>
+    <div class="stat"><b>7</b><span>MongoDB collections (Mongoose models)</span></div>
+    <div class="stat"><b>20</b><span>Socket.io events (9 in, 11 out)</span></div>
+    <div class="stat"><b>66</b><span>logged design decisions</span></div>
+    <div class="stat"><b>3 / 6</b><span>phases built</span></div>
+  </div>
+
+  <div class="cover-meta">
+    <div><b>Live client:</b> duo-sync-lovat.vercel.app</div>
+    <div><b>Live API:</b> duosync-api.onrender.com</div>
+    <div><b>Repository:</b> github.com/pavannaik2004/DuoSync</div>
+    <div><b>Notes written:</b> 11 November 2026 (state of <code>main</code> at f0bf2a3)</div>
+  </div>
+</section>
+
+<!-- ===================================================== TOC -->
+<section class="section" id="toc">
+  <h2>Contents</h2>
+  <p class="section-lead">The notes go from what the product is, through how it is built, to how it is tested, deployed and examined. Sections 1–3 explain the game; 4–11 explain the code; 12–16 cover quality, process and the viva.</p>
+  <nav class="toc">
+    <a href="#s1"><span>1</span>Overview<small>The problem, the idea and the one rule behind everything</small></a>
+    <a href="#s2"><span>2</span>How a game plays<small>Accounts, teams, practice, challenges, lobby, play, results</small></a>
+    <a href="#s3"><span>3</span>Game rules and scoring<small>Timer, answers, hints, points, stars, attempt states</small></a>
+    <a href="#s4"><span>4</span>Architecture<small>Stack, hosting, MVC layering, folder map</small></a>
+    <a href="#s5"><span>5</span>Backend in detail<small>Express app, middleware, services, error handling</small></a>
+    <a href="#s6"><span>6</span>Data model<small>Every collection, field and index</small></a>
+    <a href="#s7"><span>7</span>REST API<small>Every route, who may call it, and the error codes</small></a>
+    <a href="#s8"><span>8</span>Real-time engine<small>Socket.io rooms, the runtime queue, timers, events</small></a>
+    <a href="#s9"><span>9</span>The level engine<small>Mechanics, seeded generation, validation, finale</small></a>
+    <a href="#s10"><span>10</span>The 8 themes<small>Stories, roles and all 40 levels</small></a>
+    <a href="#s11"><span>11</span>Frontend in detail<small>Routes, context, hooks, reducer, components</small></a>
+    <a href="#s12"><span>12</span>Security, integrity and NFRs<small>How each requirement is met</small></a>
+    <a href="#s13"><span>13</span>Testing<small>Strategy, suites, and what they prove</small></a>
+    <a href="#s14"><span>14</span>Running and deploying<small>Local setup, environment, Render, Vercel, Atlas</small></a>
+    <a href="#s15"><span>15</span>Process, decisions and status<small>Phases, key decisions, known gaps, roadmap</small></a>
+    <a href="#s16"><span>16</span>Syllabus mapping and viva prep<small>Units, course outcomes, likely questions</small></a>
+    <a href="#s17"><span>A</span>Glossary<small>Terms used in the code and these notes</small></a>
+  </nav>
+</section>
+
+<!-- ===================================================== 1 OVERVIEW -->
+<section class="section" id="s1">
+  <h2><span class="num">1</span>Overview</h2>
+  <p class="section-lead">What DuoSync is, why it is built the way it is, and the single rule every other design choice follows from.</p>
+
+  <h3>1.1 The idea</h3>
+  <p>DuoSync is a <strong>web-based escape-room competition for teams of exactly two players</strong>. A game (called an <em>attempt</em>) is five puzzle levels played against one shared timer. The twist is <strong>information asymmetry</strong>: for every level, player A sees one half of the clue and player B sees the other half. Neither half is enough on its own. The only way to solve a level is to describe your half to your partner in the built-in team chat and work the answer out together.</p>
+  <p>Each game has a <strong>theme</strong>, which gives it a story, two named roles and a set of five levels. For example, in <em>Cyber Heist – Operation Blackout</em>, role A is the <span class="tag a">Hacker</span>, who sees raw signals such as keypads and intercepted passwords, and role B is the <span class="tag b">Decoder</span>, who holds the manuals that explain them.</p>
+
+  <h3>1.2 Two ways to play</h3>
+  <div class="two">
+    <div class="card"><h4>Practice</h4><p>Anyone, including a guest with just a nickname, creates a room, picks a theme and shares a 6-character room code. Every practice room gets <strong>freshly generated</strong> puzzles. Results are not ranked.</p></div>
+    <div class="card"><h4>Challenge</h4><p>A registered player creates a challenge with a name, a theme and a time window. Teams enter, and every team plays <strong>exactly the same five levels</strong> (generated once, when the challenge is created), so scores can be compared. Each team gets one attempt.</p></div>
+  </div>
+
+  <h3>1.3 The rule behind everything</h3>
+  <div class="callout key">
+    <span class="label">Core rule (PRD NFR-1)</span>
+    <p><strong>The server never sends a player their partner's clue half, and never sends anyone the answer.</strong> Answers are checked and points are calculated only on the server.</p>
+  </div>
+  <p>If the browser ever received the answer or both halves, a player could open the developer tools and skip the teamwork, which would break both the game and a fair competition. This one rule explains many of the design choices:</p>
+  <ul>
+    <li>All player-facing game data is built by a single module, <code>services/attemptView.js</code>, which copies named fields only. It never spreads a level object, so a new private field can't leak by accident.</li>
+    <li>The client cannot check answers itself. Every answer goes to the server over a socket and the server replies with the result.</li>
+    <li>The timer runs on the server. The client only displays the time the server sends every second.</li>
+    <li>The hint text is sent only after someone chooses to reveal it.</li>
+    <li>Tests capture every WebSocket frame of a full game and assert that no answer or partner half appears in any of them.</li>
+  </ul>
+
+  <h3>1.4 The project at a glance</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Aspect</th><th>Summary</th></tr></thead>
+    <tbody>
+      <tr><td>Type</td><td>Real-time, multiplayer web application (MERN stack + Socket.io)</td></tr>
+      <tr><td>Players per team</td><td>Exactly 2, with roles A and B</td></tr>
+      <tr><td>Levels per game</td><td>5. Levels 1–4 each earn a <em>reward</em> (a letter, digit or fact); level 5, the finale, uses those rewards</td></tr>
+      <tr><td>Timer</td><td>15–20 minutes depending on theme, kept by the server</td></tr>
+      <tr><td>Content</td><td>8 themes × 5 level templates = 40 level designs, each regenerated with new values from a random seed</td></tr>
+      <tr><td>Communication</td><td>Team chat (text, 1–300 characters) plus system messages for game events</td></tr>
+      <tr><td>Scoring</td><td>Up to 100 points per level, minus time, wrong answers and hints; a completion bonus; 0–3 stars</td></tr>
+      <tr><td>Specification</td><td><code>PRD Collaborative Digital Escape Room.md</code>, with numbered requirements (AUTH-, TEAM-, CHAL-, LOBBY-, GAME-, CHAT-, TIME-, SCORE-, PRAC-, ADMIN-, UI-, NFR-) that the code comments cite</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================== 2 HOW A GAME PLAYS -->
+<section class="section" id="s2">
+  <h2><span class="num">2</span>How a game plays</h2>
+  <p class="section-lead">The full journey from opening the site to seeing the results, as a player experiences it, with notes on what the server does at each step.</p>
+
+  <h3>2.1 The journey</h3>
+  <div class="flow">
+    <div class="box n"><b>1. Sign in</b><small>Sign up, log in, or play as a guest</small></div><div class="arrow">→</div>
+    <div class="box n"><b>2. Team up</b><small>Create a team, share the invite code</small></div><div class="arrow">→</div>
+    <div class="box n"><b>3. Pick a mode</b><small>Practice room or a challenge</small></div><div class="arrow">→</div>
+    <div class="box t"><b>4. Lobby</b><small>Claim roles A/B, both ready, 5 s countdown</small></div><div class="arrow">→</div>
+    <div class="box a"><b>5. Play</b><small>5 levels, chat, answers, hints</small></div><div class="arrow">→</div>
+    <div class="box g"><b>6. Results</b><small>Points, bonus, stars, ending text</small></div>
+  </div>
+
+  <h3>2.2 Step by step</h3>
+  <h4>1. Accounts</h4>
+  <ul>
+    <li><strong>Sign up</strong> with a username (3–20 letters, digits or underscores), an email and a password (8–72 characters with at least one letter and one digit). <strong>Log in</strong> uses email and password.</li>
+    <li><strong>Guests</strong> enter only a nickname and get a 24-hour token. Guests can play practice games but cannot create teams or enter challenges.</li>
+    <li>The same regular expressions validate the forms in the browser (<code>client/src/utils/validators.js</code>) and on the server (<code>server/src/utils/patterns.js</code>).</li>
+  </ul>
+  <h4>2. Teams</h4>
+  <ul>
+    <li>A player creates a team (name 3–24 characters) and becomes its <strong>captain</strong>. The team gets an 8-character <strong>invite code</strong>, also shareable as a link (<code>/teams/join/:code</code>).</li>
+    <li>Codes use the alphabet <code>ABCDEFGHJKLMNPQRSTUVWXYZ23456789</code>, which leaves out I, O, 0 and 1 because they are easy to confuse when read aloud.</li>
+    <li>A second player joins with the code. A team can never have more than two members, even if two people try to join at the same instant.</li>
+    <li>The captain can rename the team, make a new invite code, or remove the partner. Anyone can leave. If the captain leaves, the partner becomes captain; when the last member leaves, the team is <em>archived</em>.</li>
+  </ul>
+  <h4>3a. Practice</h4>
+  <ul>
+    <li>On <code>/practice</code> a player picks one of the 8 themes and creates a room. The room has a 6-character code; the partner opens <code>/play/CODE</code> to take the second seat.</li>
+  </ul>
+  <h4>3b. Challenges</h4>
+  <ul>
+    <li>A player creates a challenge: name, theme, window (<code>startsAt</code> to <code>endsAt</code>, between 15 minutes and 30 days long) and an optional maximum number of teams (2–500). The challenge gets a 6-character code and its five levels are generated right away.</li>
+    <li>A captain or member enters a <strong>full team</strong> (two members). Each team gets one attempt, and each player can be in only one team per challenge.</li>
+    <li>While the window is open, a member opens <code>/challenge/CODE/play</code> to bring the team into the lobby.</li>
+  </ul>
+  <h4>4. Lobby</h4>
+  <ul>
+    <li>Both players see the story and two role cards. Each claims a role; a role the partner holds is locked.</li>
+    <li>When both players are online, hold roles A and B and press <em>Ready</em>, a <strong>5-second countdown</strong> starts. Either player can cancel it, and it also stops if someone disconnects.</li>
+    <li>When the countdown ends, the server copies the level set into the attempt, sets <code>startedAt</code> and <code>endsAt</code>, and sends each player their own view.</li>
+  </ul>
+
+  <figure>
+    <img src="screenshots/lobby_ready.png" alt="Lobby screen with Hacker and Decoder role cards and team chat">
+    <figcaption>Figure 2.1 — The lobby of a Cyber Heist practice room. Each player has claimed a role; the Ready button starts the countdown once both are ready.</figcaption>
+  </figure>
+
+  <h4>5. Playing a level</h4>
+  <p>The screen shows the timer, the level bar (solved, current, locked), the player's <strong>own half</strong> of the clue, the hint panel, the answer box, the board of collected rewards and the team chat. Either player can submit the team's answer.</p>
+
+  <figure>
+    <div class="pair">
+      <div class="crop"><img src="screenshots/gameplay_role_a.png" alt="Role A view: four coloured keys with digits"></div>
+      <div class="crop"><img src="screenshots/gameplay_role_b.png" alt="Role B view: the colour order without digits"></div>
+    </div>
+    <figcaption>Figure 2.2 — The same moment of level 1 (Access PIN) on two screens. Left: the Hacker sees each coloured key's digit. Right: the Decoder sees only the order to enter the colours in. The answer needs both: Decoder's order, Hacker's digits. (Cropped to the clue area; the chat in the original screenshots was typed by a test script.)</figcaption>
+  </figure>
+
+  <ul>
+    <li>A <strong>correct</strong> answer scores the level, adds its reward to the board and unlocks the next level for both players.</li>
+    <li>A <strong>wrong</strong> answer costs 10 points and is announced in the chat. A player can submit at most once every 2 seconds.</li>
+    <li>The <strong>hint</strong> becomes available 90 seconds after a level opens. Revealing it shows it to both players and costs 25 points.</li>
+    <li>The server posts warnings in the chat at 5 minutes, 1 minute and 10 seconds left.</li>
+    <li>Either player can press <em>End attempt</em> to stop early, keeping the points earned.</li>
+  </ul>
+  <h4>6. Results</h4>
+  <p>The game ends when level 5 is solved (<em>finished</em>), the timer reaches zero (<em>timed out</em>) or a player quits (<em>ended early</em>). Both players see the per-level breakdown, wrong-answer count, completion bonus, total, stars, and the theme's ending text: the win text (which can quote the instance's answers, e.g. the killer's name) or the fail text. The answers themselves are never shown.</p>
+</section>
+
+<!-- ===================================================== 3 RULES -->
+<section class="section" id="s3">
+  <h2><span class="num">3</span>Game rules and scoring</h2>
+  <p class="section-lead">The exact rules the server enforces, taken from PRD §6–7 and the code in <code>services/scoring.js</code>, <code>services/answers.js</code> and <code>services/gameService.js</code>.</p>
+
+  <h3>3.1 Timer</h3>
+  <ul>
+    <li>When the attempt starts, the server saves <code>endsAt = startedAt + theme timer</code>. Remaining time is always <code>endsAt − now</code>.</li>
+    <li>The server broadcasts <code>attempt:tick { remainingMs }</code> every second. Clients never count down on their own, so both screens agree within a second.</li>
+    <li>At zero the attempt ends as <em>timed out</em>. An answer that arrives after <code>endsAt</code> is refused.</li>
+    <li>Wrong answers and hints cost points, not time.</li>
+    <li>For a challenge, an attempt started inside the window runs to the end of its own timer even if the window closes meanwhile (CHAL-7).</li>
+  </ul>
+
+  <h3>3.2 Answer rules</h3>
+  <p>Each level has an <code>answerKind</code>: <code>word</code>, <code>code</code> or <code>list</code>. Before comparison, both the submitted text and the stored answer are normalized:</p>
+  <table>
+    <thead><tr><th>Kind</th><th>Normalization</th><th>Examples that match</th></tr></thead>
+    <tbody>
+      <tr><td>word, code</td><td>Uppercase, then remove every character that is not a letter or digit</td><td><code>firewall</code> = <code>FIREWALL</code>; <code>11:25</code> = <code>1125</code></td></tr>
+      <tr><td>list</td><td>Uppercase, collapse every run of separators into one dash, trim dashes</td><td><code>3, 7, 9</code> = <code>3 7 9</code> = <code>3-7-9</code>; but <code>379</code> does <em>not</em> match</td></tr>
+    </tbody>
+  </table>
+  <p>Lists keep their separators so that two different lists (for example <code>23-12-4</code> and <code>2-31-24</code>) can't collapse into the same string. Each level can also store <code>acceptedAnswers</code>, such as <code>515</code> for the Sundial answer <code>0515</code>.</p>
+<pre><code><span class="c">// server/src/services/answers.js</span>
+function normalizeAnswer(text, kind) {
+  const upper = String(text).toUpperCase();
+  if (kind === 'list') return upper.replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return upper.replace(/[^A-Z0-9]/g, '');
+}</code></pre>
+
+  <h3>3.3 Points per level</h3>
+  <div class="formula">points = max( 30, 100 − ⌊ max(0, t − 60) ÷ 6 ⌋ − 10·w − 25·h )</div>
+  <ul>
+    <li><strong>t</strong> = whole seconds from the moment the level unlocked to the moment it was solved. The first 60 seconds are free; after that the level loses 1 point every 6 seconds.</li>
+    <li><strong>w</strong> = wrong answers on this level (10 points each).</li>
+    <li><strong>h</strong> = 1 if the hint was revealed (25 points), else 0. The cost is applied when the level is solved (D66).</li>
+    <li>A solved level is never worth less than <strong>30</strong>, so a team is always rewarded for finishing a level.</li>
+  </ul>
+  <table>
+    <thead><tr><th>Worked example</th><th>t</th><th>Time cost</th><th>w</th><th>h</th><th>Points</th></tr></thead>
+    <tbody>
+      <tr><td>Fast and clean</td><td>45 s</td><td>0</td><td>0</td><td>0</td><td><strong>100</strong></td></tr>
+      <tr><td>Two and a half minutes, one wrong guess</td><td>150 s</td><td>⌊90/6⌋ = 15</td><td>1</td><td>0</td><td><strong>75</strong></td></tr>
+      <tr><td>Four minutes with the hint</td><td>240 s</td><td>⌊180/6⌋ = 30</td><td>0</td><td>1</td><td><strong>45</strong></td></tr>
+      <tr><td>Very slow, many guesses</td><td>600 s</td><td>90</td><td>4</td><td>1</td><td>max(30, −155) = <strong>30</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.4 Bonus, total and stars</h3>
+  <ul>
+    <li><strong>Completion bonus:</strong> 1 point for every full 5 seconds left on the timer, only if all 5 levels are solved. Finishing with 4 minutes left gives ⌊240/5⌋ = 48 points.</li>
+    <li><strong>Total</strong> = sum of level points + bonus. The maximum possible is 500 + bonus.</li>
+    <li><strong>Stars</strong> (only when all 5 levels are cleared): ★ for finishing, ★★ for 350 or more points, ★★★ for 450 or more. An unfinished game gets 0 stars.</li>
+  </ul>
+<pre><code><span class="c">// server/src/services/scoring.js</span>
+function levelPoints({ activeMs, wrongCount, hintUsed }) {
+  const seconds = Math.floor(activeMs / 1000);
+  const timeCost = Math.floor(Math.max(0, seconds - FREE_SECONDS) / SECONDS_PER_POINT);
+  const points = MAX_POINTS - timeCost - WRONG_COST * wrongCount - (hintUsed ? HINT_COST : 0);
+  return Math.max(MIN_POINTS, points);
+}</code></pre>
+
+  <h3>3.5 Wrong answers, rate limit and hints</h3>
+  <ul>
+    <li>One submission per player every <strong>2 seconds</strong>. A submission refused by this limit costs nothing.</li>
+    <li>An answer for a level that is not the current one (for example a late duplicate after a partner already solved it) is quietly ignored.</li>
+    <li>The hint unlocks <strong>90 seconds</strong> after the level opened. The server sends <code>hint:available</code> (without the text) at that moment; the text is sent with <code>hint:revealed</code> only after a player reveals it, and only once per level even if both click at the same time.</li>
+  </ul>
+
+  <h3>3.6 Attempt states</h3>
+  <div class="flow">
+    <div class="box"><b>entered</b><small>Team entered a challenge</small></div><div class="arrow">→</div>
+    <div class="box t"><b>lobby</b><small>A member opened it inside the window (practice starts here)</small></div><div class="arrow">⇄</div>
+    <div class="box t"><b>countdown</b><small>Both ready; 5 s; cancel goes back to lobby</small></div><div class="arrow">→</div>
+    <div class="box a"><b>in_progress</b><small>Levels being played; timer running</small></div><div class="arrow">→</div>
+    <div class="box g"><b>finished</b><small>Level 5 solved</small></div>
+  </div>
+  <p style="margin-top:-6px">From <code>in_progress</code> an attempt can also end as <strong>timed_out</strong> (timer reached zero) or <strong>ended_early</strong> (a player quit). The three end states are <em>final</em>: nothing changes the attempt afterwards. A <code>paused</code> state for disconnects exists in the schema but its behaviour is planned for Phase 4.</p>
+
+  <h3>3.7 Challenge status</h3>
+  <p>A challenge's status is computed every time it is read, never stored (D57), so it can't go stale:</p>
+  <table>
+    <thead><tr><th>Status</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><strong>upcoming</strong></td><td>now &lt; <code>startsAt</code>. The creator can still edit the name, window and max teams.</td></tr>
+      <tr><td><strong>open</strong></td><td><code>startsAt</code> ≤ now &lt; <code>endsAt</code>. Teams can start their attempt.</td></tr>
+      <tr><td><strong>closing</strong></td><td>After <code>endsAt</code>, while some attempt is still running.</td></tr>
+      <tr><td><strong>closed</strong></td><td>After <code>endsAt</code> and every attempt has ended.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================================================== 4 ARCHITECTURE -->
+<section class="section" id="s4">
+  <h2><span class="num">4</span>Architecture</h2>
+  <p class="section-lead">The technology stack, where each part is hosted, and how the code is layered using MVC with a service layer.</p>
+
+  <h3>4.1 Stack</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Client</td><td>React 19 + Vite, React Router (<code>react-router-dom</code>), PropTypes, plain CSS with custom properties, <code>socket.io-client</code></td><td>Syllabus Units II and V; small bundle (116.5 KB gzipped JS)</td></tr>
+      <tr><td>Server</td><td>Node.js 22, Express 5, CommonJS modules</td><td>Unit I names CommonJS; Express 5 forwards errors from async handlers on its own (D2)</td></tr>
+      <tr><td>Database</td><td>MongoDB with Mongoose</td><td>Unit III; flexible documents suit clue data that differs per clue type</td></tr>
+      <tr><td>Real time</td><td>Socket.io, attached to the same HTTP server as Express</td><td>One host, one port, one token for REST and sockets</td></tr>
+      <tr><td>Security</td><td><code>bcryptjs</code> (cost 10), <code>jsonwebtoken</code>, <code>helmet</code>, <code>cors</code>, <code>express-validator</code>, <code>express-rate-limit</code></td><td>NFR-2 to NFR-6; <code>bcryptjs</code> needs no native build on Windows or Render (D3)</td></tr>
+      <tr><td>Tests</td><td>Jest, Supertest, <code>socket.io-client</code>, <code>mongodb-memory-server</code></td><td>Real HTTP and socket calls against a real (in-memory) MongoDB</td></tr>
+      <tr><td>Hosting</td><td>Vercel (client), Render free web service (API), MongoDB Atlas M0 (database)</td><td>All free tiers (D31)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Deployment picture</h3>
+  <div class="arch">
+    <div class="tier"><span class="host">Vercel</span>
+      <h4>Browser (React SPA)</h4>
+      <div class="inner"><b>Static build</b><br>index.html + JS/CSS from <code>client/dist</code></div>
+      <div class="inner"><b>vercel.json</b><br>every path → index.html, so deep links like invite links work</div>
+      <div class="inner"><b>VITE_API_URL</b><br>points at the Render API</div>
+    </div>
+    <div class="tier"><span class="host">Render</span>
+      <h4>Node.js API — one process</h4>
+      <div class="inner"><b>Express</b> on <code>/api</code>: helmet → cors → JSON (20 KB) → routes → 404 → error handler</div>
+      <div class="inner"><b>Socket.io</b> on the same HTTP server: JWT handshake, one room per attempt</div>
+      <div class="inner"><b>In-memory runtimes</b>: per-attempt queue, sockets, timers</div>
+      <div class="inner"><b>Boot</b>: connect DB → seed themes if empty → listen</div>
+    </div>
+    <div class="tier"><span class="host">Atlas M0</span>
+      <h4>MongoDB</h4>
+      <div class="inner">users, teams</div>
+      <div class="inner">themes, leveltemplates</div>
+      <div class="inner">challenges</div>
+      <div class="inner">attempts, messages</div>
+    </div>
+  </div>
+  <p class="wire">Browser ⇄ API: HTTPS REST (<code>Authorization: Bearer &lt;JWT&gt;</code>) and a WebSocket (<code>auth: { token }</code>). API ⇄ Atlas: Mongoose over TLS.</p>
+  <div class="callout warn"><span class="label">Single instance by design (D15)</span><p>Live game state that doesn't belong in the database (connected sockets, timers, the event queue) is kept in the API's memory. This works because the Render free tier runs exactly one instance. Everything that matters is also in MongoDB, so after a restart the runtimes are rebuilt from the database. Running several instances would need a shared adapter such as Redis; that is listed as future work.</p></div>
+
+  <h3>4.3 MVC with a service layer</h3>
+  <div class="flow">
+    <div class="box n"><b>View</b><small>React page or component</small></div><div class="arrow">→</div>
+    <div class="box"><b>api/*.js</b><small>fetch wrapper adds the token</small></div><div class="arrow">→</div>
+    <div class="box t"><b>Route</b><small>URL + middleware chain</small></div><div class="arrow">→</div>
+    <div class="box t"><b>Controller</b><small>reads req, calls service, sends JSON</small></div><div class="arrow">→</div>
+    <div class="box a"><b>Service</b><small>business rules</small></div><div class="arrow">→</div>
+    <div class="box g"><b>Model</b><small>Mongoose schema</small></div>
+  </div>
+  <ul>
+    <li><strong>Model (M):</strong> Mongoose schemas in <code>server/src/models/</code>.</li>
+    <li><strong>View (V):</strong> the React client. The server only ever sends JSON.</li>
+    <li><strong>Controller (C):</strong> <code>routes/</code> map URLs to middleware and a controller; <code>controllers/</code> are deliberately thin.</li>
+    <li><strong>Services</strong> hold every rule (who may do what, atomic updates, scoring). Keeping rules out of controllers lets the REST layer and the socket layer share them: <code>gameService</code> is called from socket handlers, <code>teamService</code> from REST controllers, and both use the same models.</li>
+  </ul>
+
+  <h3>4.4 Folder map</h3>
+<pre><code>DuoSync/
+├── PRD Collaborative Digital Escape Room.md   <span class="c">the specification</span>
+├── CONTEXT.md / DECISIONS.md / README.md     <span class="c">progress log, decision log, setup</span>
+├── render.yaml                               <span class="c">Render blueprint (rootDir: server)</span>
+├── docs/  plans/, themed-puzzle-sets.md, screenshots/, presentation
+├── server/
+│   ├── scripts/   seed.js (themes + admin), devMemoryDb.js (API on in-memory MongoDB)
+│   ├── tests/     28 Jest suites + helpers
+│   └── src/
+│       ├── server.js     <span class="c">boot: connect DB, ensureSeeded, HTTP server, attach sockets</span>
+│       ├── app.js        <span class="c">createApp(): Express app without listening (testable)</span>
+│       ├── config/       env.js, db.js
+│       ├── routes/       auth, team, theme, practice, challenge (+ index, health)
+│       ├── controllers/  one per resource
+│       ├── middleware/   auth, validate, rateLimit, errorHandler
+│       ├── services/     auth, token, identity, code, team, theme, practice, challenge,
+│       │                 challengeAttempt, lobby, game, chat, scoring, answers,
+│       │                 attemptView, challengeView, attemptEvents
+│       ├── sockets/      index (handshake), handlers (events), flow (timers), runtime, validate
+│       ├── models/       User, Team, Theme, LevelTemplate, Challenge, Attempt, Message, levelFields
+│       ├── generators/   rng, validate, pick, util, levelSet, index + 11 mechanic modules
+│       ├── content/      catalog.js, index.js, themes/*.js (8 themes)
+│       └── utils/        AppError, patterns
+└── client/
+    ├── vercel.json, vite.config.js, .env.example
+    └── src/
+        ├── main.jsx, App.jsx        <span class="c">router</span>
+        ├── api/        client.js (fetch), socket.js, auth, teams, themes, practice, challenges
+        ├── context/    AuthContext.jsx, useAuth.js
+        ├── hooks/      useForm, useAsync, useAttempt, useNow
+        ├── game/       attemptReducer.js
+        ├── components/ Layout, ProtectedRoute, ErrorBoundary, FormField, TeamCard, ...
+        │   ├── game/   AttemptScreen, Lobby, RoleCard, GameScreen, LevelBar, AnswerBox,
+        │   │           HintPanel, Board, ChatPanel, TimerDisplay, ResultFlash, Results
+        │   └── clues/  ClueView + Text, Tokens, Table, Strip, Symbols, Grid, Glyph
+        ├── pages/      13 route pages
+        ├── styles/     base.css (design tokens), game.css
+        └── utils/      validators, formErrors, challengeErrors, safeNext, time</code></pre>
+</section>
+
+<!-- ===================================================== 5 BACKEND -->
+<section class="section" id="s5">
+  <h2><span class="num">5</span>Backend in detail</h2>
+  <p class="section-lead">How the server boots, how a request passes through the middleware, and what each service is responsible for.</p>
+
+  <h3>5.1 Boot sequence</h3>
+  <ol>
+    <li><code>server.js</code> loads <code>.env</code> and reads the config (<code>MONGODB_URI</code>, <code>JWT_SECRET</code>, <code>CLIENT_ORIGIN</code>, <code>PORT</code>, <code>AUTH_RATE_LIMIT</code>).</li>
+    <li>Connects to MongoDB.</li>
+    <li>Calls <code>ensureSeeded()</code>: if the <code>themes</code> collection is empty, it inserts the 8 themes and their 40 level templates from <code>content/themes/*.js</code>. If themes already exist it does nothing, so later admin edits survive restarts (D50).</li>
+    <li>Creates the HTTP server from <code>createApp()</code>, attaches Socket.io to it, and listens on <code>PORT</code> (default 4000).</li>
+  </ol>
+  <p><code>createApp()</code> builds the Express app <em>without</em> listening, so tests can drive it directly with Supertest.</p>
+
+  <h3>5.2 The middleware chain</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Order</th><th>Middleware</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>trust proxy</code></td><td>Uses the real client IP behind Render's proxy, so the rate limit counts per user, not per proxy</td></tr>
+      <tr><td>2</td><td><code>helmet()</code></td><td>Secure HTTP headers</td></tr>
+      <tr><td>3</td><td><code>cors({ origin })</code></td><td>Only the URLs in <code>CLIENT_ORIGIN</code> (comma-separated, trailing slashes ignored) may call the API</td></tr>
+      <tr><td>4</td><td><code>express.json({ limit: '20kb' })</code></td><td>Parses JSON; larger bodies get 413 <code>TOO_LARGE</code></td></tr>
+      <tr><td>5</td><td>Per-route: <code>createAuthLimiter</code></td><td>Signup, login and guest: 10 requests per minute per IP, else 429 <code>RATE_LIMITED</code></td></tr>
+      <tr><td>6</td><td>Per-route: <code>requireAuth</code> / <code>requirePlayer</code> / <code>requireRole</code></td><td>Checks the bearer token; <code>requirePlayer</code> refuses guests and loads the user fresh from the database, so a role change applies without logging in again (D4)</td></tr>
+      <tr><td>7</td><td>Per-route: <code>validate([...chains])</code></td><td>express-validator chains; rejects non-strings (blocks NoSQL injection like <code>{"$gt": ""}</code>) and answers 400 <code>VALIDATION_ERROR</code> with per-field details</td></tr>
+      <tr><td>8</td><td>Controller</td><td>Calls the service and sends JSON</td></tr>
+      <tr><td>9</td><td>Unknown <code>/api/*</code></td><td>404 <code>NOT_FOUND</code></td></tr>
+      <tr><td>10</td><td><code>errorHandler</code></td><td>The single error handler (NFR-20), described below</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.3 Errors</h3>
+  <p>Every failure, from REST or from a socket event, has the same shape: <code>{ error: CODE, message, details? }</code>. The client switches on the stable <code>CODE</code> and shows the friendly <code>message</code>. Services throw <code>AppError(status, code, message)</code>; the error handler turns it into JSON. It also maps common library errors:</p>
+  <table class="t-narrow">
+    <thead><tr><th>Cause</th><th>Status and code</th></tr></thead>
+    <tbody>
+      <tr><td><code>AppError</code></td><td>Its own status and code</td></tr>
+      <tr><td>Malformed JSON body</td><td>400 <code>BAD_JSON</code></td></tr>
+      <tr><td>Body over 20 KB</td><td>413 <code>TOO_LARGE</code></td></tr>
+      <tr><td>Mongoose <code>CastError</code> (e.g. a malformed id)</td><td>404 <code>NOT_FOUND</code></td></tr>
+      <tr><td>Duplicate key (MongoDB error 11000)</td><td>409 <code>DUPLICATE</code></td></tr>
+      <tr><td>Anything else</td><td>500 <code>INTERNAL_ERROR</code>, logged on the server; the stack trace never reaches the client</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 Authentication and identity</h3>
+  <ul>
+    <li><strong>Tokens</strong> (<code>tokenService</code>): a JWT carries only <code>{ sub, kind, nickname? }</code>. <code>kind</code> is <code>user</code> or <code>guest</code>. Accounts get 7-day tokens; guests get 24-hour tokens with a subject like <code>guest_&lt;uuid&gt;</code>.</li>
+    <li><strong>Roles</strong> (<code>player</code>, <code>organizer</code>, <code>admin</code>) are never put in the token. They are read from the database on each request, so granting or removing a role takes effect immediately.</li>
+    <li><strong>Passwords</strong> are hashed with bcrypt at cost 10. The <code>passwordHash</code> field has <code>select: false</code>, so it is never loaded unless a query asks for it, and the model's <code>toJSON</code> lists only safe fields.</li>
+    <li><code>identityService.resolveIdentity</code> turns a token into <code>{ kind, id, name }</code> for the socket layer.</li>
+  </ul>
+
+  <h3>5.5 Services, one by one</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Service</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><code>authService</code></td><td>signup, login (by email), guest, me</td></tr>
+      <tr><td><code>tokenService</code></td><td>sign and verify JWTs</td></tr>
+      <tr><td><code>codeService</code></td><td>random codes from the 32-character alphabet using <code>crypto.randomInt</code>: invite 8, challenge 6, practice 6</td></tr>
+      <tr><td><code>teamService</code></td><td>create, list mine, view, join (atomic), rename, new invite code, remove member / leave, captain hand-over, archive; keeps challenge entries in sync when the team changes</td></tr>
+      <tr><td><code>themeService</code></td><td>seeding, list active themes, load a theme's content (templates and pools) from MongoDB, theme snapshot</td></tr>
+      <tr><td><code>practiceService</code></td><td>create a practice room, preview it by code, take the second seat atomically</td></tr>
+      <tr><td><code>challengeService</code></td><td>create (with the one-time level set), view by code, edit before start, delete if nobody entered, enter a team, compute status</td></tr>
+      <tr><td><code>challengeAttemptService</code></td><td><code>openAttempt</code>: checks a challenge attempt may be joined now (member, window open) and moves it from <code>entered</code> to <code>lobby</code></td></tr>
+      <tr><td><code>lobbyService</code></td><td>claim / release role, ready / unready, <code>canStart</code>, <code>startAttempt</code> (copies the levels in, sets the timer), reset countdown</td></tr>
+      <tr><td><code>gameService</code></td><td><code>submitAnswer</code>, <code>revealHint</code>, <code>endAttempt</code>: the gameplay rules with atomic updates</td></tr>
+      <tr><td><code>chatService</code></td><td>save a message, load the last 500 messages of an attempt</td></tr>
+      <tr><td><code>scoring</code></td><td>pure functions: level points, bonus, stars, summary</td></tr>
+      <tr><td><code>answers</code></td><td>pure functions: normalize and check answers</td></tr>
+      <tr><td><code>attemptView</code></td><td>the <em>only</em> builder of attempt data for clients (lobby view, player view, clue, board, result)</td></tr>
+      <tr><td><code>challengeView</code></td><td>the only builder of challenge data for clients (never includes levels or seed)</td></tr>
+      <tr><td><code>attemptEvents</code></td><td>an in-process <code>EventEmitter</code>; <code>teamService</code> emits <code>members-removed</code>, and the socket layer evicts that player from the attempt room (D62)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.6 A race-proof team join</h3>
+  <p>Two players clicking <em>Join</em> on a team with one free seat at the same instant must not create a team of three. Reading the team, checking it has one member and then saving would let both requests pass the check. Instead the check and the write are <strong>one conditional update</strong>, which MongoDB applies atomically:</p>
+<pre><code><span class="c">// server/src/services/teamService.js — joinTeam</span>
+const team = await Team.findOneAndUpdate(
+  { inviteCode, archived: false,
+    memberIds: { $ne: userId },             <span class="c">// not already a member</span>
+    'memberIds.1': { $exists: false } },    <span class="c">// no second member yet</span>
+  { $push: { memberIds: userId } },
+  { returnDocument: 'after' },
+);
+<span class="c">// null → work out why: INVALID_INVITE_CODE, ALREADY_MEMBER or TEAM_FULL</span></code></pre>
+  <p>The same pattern (put the precondition in the filter of the update) protects solving a level, revealing a hint, taking the second seat in a practice room and moving a challenge attempt into the lobby.</p>
+</section>
+
+<!-- ===================================================== 6 DATA MODEL -->
+<section class="section" id="s6">
+  <h2><span class="num">6</span>Data model</h2>
+  <p class="section-lead">The seven MongoDB collections, their important fields, and the indexes that enforce the rules at the database level.</p>
+
+  <div class="two">
+    <div>
+      <h3>User</h3>
+      <table><tbody>
+        <tr><td><code>username</code></td><td>3–20, unique case-insensitively ("Alice" = "alice")</td></tr>
+        <tr><td><code>email</code></td><td>unique, stored lowercase</td></tr>
+        <tr><td><code>passwordHash</code></td><td>bcrypt; <code>select: false</code></td></tr>
+        <tr><td><code>roles</code></td><td><code>player</code> | <code>organizer</code> | <code>admin</code>; default <code>['player']</code></td></tr>
+        <tr><td><code>avatarColor</code></td><td>random default</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>Team</h3>
+      <table><tbody>
+        <tr><td><code>name</code></td><td>3–24, unique case-insensitively, also among archived teams</td></tr>
+        <tr><td><code>captainId</code></td><td>ref User</td></tr>
+        <tr><td><code>memberIds</code></td><td>ref User; validator: at most 2</td></tr>
+        <tr><td><code>inviteCode</code></td><td>8 chars; <strong>setter uppercases</strong>; unique when present; removed on archive</td></tr>
+        <tr><td><code>archived</code></td><td>default false</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3>Theme</h3>
+      <table><tbody>
+        <tr><td><code>slug</code>, <code>name</code>, <code>genre</code>, <code>story</code></td><td>identity and story</td></tr>
+        <tr><td><code>timerMinutes</code></td><td>15–20</td></tr>
+        <tr><td><code>roles</code></td><td><code>{ A: {name, description}, B: {...} }</code></td></tr>
+        <tr><td><code>styleKey</code>, <code>boardLabel</code></td><td>visual style; name of the reward board</td></tr>
+        <tr><td><code>revealText</code>, <code>failText</code></td><td>ending texts; reveal may contain <code>{answer.N}</code></td></tr>
+        <tr><td><code>pools</code></td><td>word lists and data the generators draw from</td></tr>
+        <tr><td><code>active</code>, <code>deletedAt</code></td><td>for the Phase 5 admin</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>LevelTemplate</h3>
+      <table><tbody>
+        <tr><td><code>themeId</code>, <code>order</code></td><td>unique pair; order validated 1–5</td></tr>
+        <tr><td><code>title</code></td><td>e.g. "Access PIN"</td></tr>
+        <tr><td><code>mechanic</code></td><td>one of the 11 mechanics (enum)</td></tr>
+        <tr><td><code>params</code></td><td>generator settings and theme wording (<code>copy</code>)</td></tr>
+        <tr><td><code>hint</code></td><td>value-free hint text (D48)</td></tr>
+        <tr><td><code>rewardRule</code></td><td>letter, digit, first letter, fact…</td></tr>
+        <tr><td><code>fallback</code></td><td>a complete hand-checked level, used if generation fails</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+
+  <h3>Challenge</h3>
+  <table><tbody>
+    <tr><td><code>code</code></td><td>6 chars, unique, setter uppercases</td><td><code>startsAt</code>, <code>endsAt</code></td><td>the window, stored in UTC; must be sent with <code>Z</code> or an offset</td></tr>
+    <tr><td><code>name</code>, <code>creatorId</code></td><td>3–40 chars; ref User</td><td><code>maxTeams</code></td><td>2–500 or null (no limit)</td></tr>
+    <tr><td><code>themeSlug</code>, <code>theme</code></td><td>slug and a <strong>snapshot</strong> of the theme (D51)</td><td><code>seed</code></td><td>16 hex chars; regenerates the set for debugging</td></tr>
+    <tr><td><code>visibility</code></td><td>public (organizers/admins only) or private</td><td><code>levels</code>, <code>usedFallback</code></td><td>the 5 generated levels, shared by every team</td></tr>
+  </tbody></table>
+
+  <h3>Attempt — one team's play-through (practice or challenge)</h3>
+  <table>
+    <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>challengeId</code>, <code>teamId</code>, <code>memberIds</code></td><td>Set for challenge attempts; null for practice</td></tr>
+      <tr><td><code>practiceCode</code></td><td>6-char room code for practice (unique when present, setter uppercases)</td></tr>
+      <tr><td><code>themeSlug</code>, <code>theme</code>, <code>timerMinutes</code></td><td>Theme and its snapshot at creation</td></tr>
+      <tr><td><code>players[]</code></td><td>At most 2: <code>{ id, kind: user|guest, name, role: A|B|null, ready }</code></td></tr>
+      <tr><td><code>status</code></td><td><code>entered</code>, <code>lobby</code>, <code>countdown</code>, <code>in_progress</code>, <code>paused</code>, <code>finished</code>, <code>timed_out</code>, <code>ended_early</code></td></tr>
+      <tr><td><code>levels[]</code></td><td>The generated fields (<code>order, title, clueA, clueB, answer, acceptedAnswers, answerKind, reward, hint, explanation</code>) plus progress (<code>unlockedAt, hintRevealedAt, solvedAt, solvedBy, activeMs, wrongCount, points</code>)</td></tr>
+      <tr><td><code>board[]</code></td><td>Rewards collected so far: <code>{ order, title, reward }</code></td></tr>
+      <tr><td><code>countdownEndsAt</code>, <code>startedAt</code>, <code>endsAt</code>, <code>finishedAt</code></td><td>Timing</td></tr>
+      <tr><td><code>totalPoints</code>, <code>levelsCleared</code>, <code>bonus</code>, <code>stars</code>, <code>timeUsedMs</code></td><td>Results, written once when the attempt ends</td></tr>
+    </tbody>
+  </table>
+  <div class="callout key"><span class="label">Rules enforced by unique indexes (NFR-7)</span>
+    <ul>
+      <li><code>{ challengeId, teamId }</code> unique → a team has <strong>one attempt</strong> per challenge.</li>
+      <li><code>{ challengeId, memberIds }</code> unique (a multikey index) → a player can be in <strong>only one team</strong> per challenge.</li>
+      <li>Both are <em>partial</em> indexes that apply only when <code>challengeId</code> is set, so practice attempts are not affected.</li>
+    </ul>
+    <p>Because the database enforces these, even two requests racing each other cannot break them. A duplicate-key error is turned into <code>ALREADY_ENTERED</code> or <code>MEMBER_IN_CHALLENGE</code>.</p>
+  </div>
+
+  <h3>Message</h3>
+  <p><code>attemptId</code>, <code>kind</code> (<code>user</code> or <code>system</code>), <code>senderName</code>, <code>role</code>, <code>text</code> (max 300), <code>createdAt</code>. Indexed by <code>{ attemptId, createdAt }</code>. Chat lives in its own collection so attempt documents don't grow without limit.</p>
+
+  <h3>Why snapshot the theme?</h3>
+  <p>A challenge or attempt copies the theme's story, roles, timer and ending texts when it is created. If an admin later edits or deactivates the theme, games already created keep showing what their players signed up for (D51).</p>
+</section>
+
+<!-- ===================================================== 7 REST -->
+<section class="section" id="s7">
+  <h2><span class="num">7</span>REST API</h2>
+  <p class="section-lead">All routes live under <code>/api</code>. Responses are JSON. Errors are <code>{ error, message }</code> with the right HTTP status.</p>
+
+  <table>
+    <thead><tr><th>Method and path</th><th>Who</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /health</code></td><td>anyone</td><td><code>{ "status": "ok" }</code>; used to wake the free Render instance</td></tr>
+      <tr><td><code>POST /auth/signup</code></td><td>anyone (rate-limited)</td><td>Create an account; returns <code>{ token, user }</code></td></tr>
+      <tr><td><code>POST /auth/login</code></td><td>anyone (rate-limited)</td><td>Email + password; returns <code>{ token, user }</code></td></tr>
+      <tr><td><code>POST /auth/guest</code></td><td>anyone (rate-limited)</td><td>Nickname only; 24-hour guest token</td></tr>
+      <tr><td><code>GET /auth/me</code></td><td>signed in</td><td>Who am I (used on page load)</td></tr>
+      <tr><td><code>POST /teams</code></td><td>player</td><td>Create a team; you become captain</td></tr>
+      <tr><td><code>GET /teams/mine</code></td><td>player</td><td>Your teams</td></tr>
+      <tr><td><code>GET /teams/:id</code></td><td>player</td><td>Team page; only members see the invite code</td></tr>
+      <tr><td><code>POST /teams/join</code></td><td>player</td><td>Join by invite code (atomic)</td></tr>
+      <tr><td>Member actions on <code>/teams/:id</code></td><td>captain / member</td><td>Rename, new invite code, remove partner, leave. Removing or leaving is refused with <code>TEAM_IN_ATTEMPT</code> while the team is playing</td></tr>
+      <tr><td><code>GET /themes</code></td><td>signed in</td><td>The 8 active themes (no templates, pools or answers)</td></tr>
+      <tr><td><code>POST /practice { theme? }</code></td><td>signed in (guests too)</td><td>Create a practice room; returns its code</td></tr>
+      <tr><td><code>GET /practice/:code</code></td><td>signed in</td><td>Preview a room before joining</td></tr>
+      <tr><td><code>POST /challenges</code></td><td>player</td><td>Create: name, theme, <code>startsAt</code>, <code>endsAt</code>, <code>maxTeams</code>; generates the level set once</td></tr>
+      <tr><td><code>GET /challenges/:code</code></td><td>player</td><td>Details, computed status, entry count, and your own entry if any</td></tr>
+      <tr><td><code>PATCH /challenges/:id</code></td><td>creator</td><td>Edit name, window or <code>maxTeams</code>, only before <code>startsAt</code></td></tr>
+      <tr><td><code>DELETE /challenges/:id</code></td><td>creator</td><td>Delete, unless a team has entered</td></tr>
+      <tr><td><code>POST /challenges/:id/entries { teamId }</code></td><td>team member</td><td>Enter a full team; creates its attempt in status <code>entered</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Common error codes</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>AUTH_REQUIRED</code> 401</td><td>Missing, invalid or expired token</td></tr>
+      <tr><td><code>GUEST_NOT_ALLOWED</code> 403</td><td>A guest tried a players-only action</td></tr>
+      <tr><td><code>VALIDATION_ERROR</code> 400</td><td>Input failed a rule; <code>details</code> lists the fields</td></tr>
+      <tr><td><code>RATE_LIMITED</code> 429</td><td>Too many auth requests, or answers less than 2 s apart</td></tr>
+      <tr><td><code>INVALID_INVITE_CODE</code>, <code>TEAM_FULL</code>, <code>ALREADY_MEMBER</code></td><td>Team join failures</td></tr>
+      <tr><td><code>TEAM_IN_ATTEMPT</code>, <code>TEAM_CHANGED</code></td><td>Team change refused while playing; team changed during the request</td></tr>
+      <tr><td><code>ALREADY_ENTERED</code>, <code>MEMBER_IN_CHALLENGE</code>, <code>PARTNER_IN_CHALLENGE</code></td><td>Challenge entry rules</td></tr>
+      <tr><td><code>NOT_OPEN</code>, <code>CHALLENGE_CLOSED</code></td><td>Outside the challenge window</td></tr>
+      <tr><td><code>NOT_IN_ATTEMPT</code>, <code>ATTEMPT_NOT_FOUND</code>, <code>NOT_STARTED</code>, <code>ATTEMPT_OVER</code></td><td>Socket-side attempt errors</td></tr>
+      <tr><td><code>ROLE_TAKEN</code>, <code>ROLE_REQUIRED</code>, <code>HINT_NOT_READY</code></td><td>Lobby and hint rules</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Tracing a request: creating a challenge</h3>
+  <ol>
+    <li><code>pages/CreateChallenge.jsx</code> validates the form and converts the local date-times to UTC ISO strings (<code>utils/time.js</code>).</li>
+    <li><code>api/challenges.js#createChallenge</code> → <code>POST /api/challenges</code> with the bearer token.</li>
+    <li><code>routes/challengeRoutes.js</code>: <code>requirePlayer</code> → <code>validate</code> (name pattern, ISO dates with an offset, theme slug, max teams).</li>
+    <li><code>controllers/challengeController.js#create</code> calls the service.</li>
+    <li><code>services/challengeService.js#createChallenge</code> checks the window (15 min to 30 days, not in the past), loads and snapshots the theme, creates a seed, calls <code>generateLevelSet</code> once, and saves with a fresh code (retrying up to 5 times on a code collision).</li>
+    <li><code>models/Challenge.js</code> stores it; <code>challengeView</code> returns the public fields; the page redirects to <code>/challenge/CODE</code>.</li>
+  </ol>
+</section>
+
+<!-- ===================================================== 8 REAL TIME -->
+<section class="section" id="s8">
+  <h2><span class="num">8</span>Real-time engine</h2>
+  <p class="section-lead">Live play runs over Socket.io. This section explains rooms, the per-attempt runtime and its queue, the timers, every event, and how concurrency and restarts are handled.</p>
+
+  <h3>8.1 Connecting</h3>
+  <ul>
+    <li>The client connects with <code>auth: { token }</code>. A Socket.io middleware (<code>io.use</code>) verifies the same JWT used by REST and resolves the identity. A bad token fails the connection with <code>AUTH_REQUIRED</code>.</li>
+    <li>CORS for sockets uses the same <code>CLIENT_ORIGIN</code> list.</li>
+    <li>The client then emits <code>attempt:join</code> with <strong>exactly one</strong> of <code>{ practiceCode }</code> or <code>{ attemptId }</code>. The server checks membership (and, for a challenge, the window), adds the socket to the room <code>attempt:&lt;id&gt;</code>, and replies with an <code>attempt:snapshot</code>.</li>
+    <li>Only the two players of an attempt ever join its room, so one team's chat and progress never reach another team (NFR-4).</li>
+  </ul>
+
+  <h3>8.2 The AttemptRuntime</h3>
+  <p>For each live attempt the server keeps one <code>AttemptRuntime</code> object in memory (<code>sockets/runtime.js</code>), created lazily on the first join or event. It holds what does not belong in the database:</p>
+  <div class="grid3">
+    <div class="card"><h4>A promise queue</h4><p>Every event that changes the attempt runs one after another. Two simultaneous clicks can't interleave their database reads and writes (NFR-9).</p></div>
+    <div class="card"><h4>Connected sockets</h4><p>A map of player id → set of sockets, so a player with two tabs counts as one, and private events go to all of that player's sockets.</p></div>
+    <div class="card"><h4>Timers</h4><p>Countdown, 1-second tick and hint timers, all tracked so <code>stop()</code> can clear every one of them.</p></div>
+  </div>
+<pre><code><span class="c">// server/src/sockets/runtime.js — the per-attempt queue</span>
+enqueue(fn) {
+  const run = this.queue.then(() =&gt; fn());   <span class="c">// start after every earlier job</span>
+  this.queue = run.catch(() =&gt; {});          <span class="c">// a failed job doesn't block the next</span>
+  return run;                                 <span class="c">// the caller still sees its own error</span>
+}</code></pre>
+  <p>The timers are closures over the runtime, an example of Syllabus Unit I (closures and event-driven programming). A registry (<code>createRuntimeRegistry</code>) maps attempt ids to runtimes and drops a runtime once its attempt is over and nobody is connected.</p>
+
+  <h3>8.3 Flow: countdown, start, tick, hints, end</h3>
+  <ol>
+    <li><strong>Ready:</strong> <code>lobbyService.setReady</code> marks the player ready. If <code>canStart</code> (two players, roles A and B, both ready, both connected), the status becomes <code>countdown</code> and <code>flow.startCountdown</code> sets a 5-second timer.</li>
+    <li><strong>Start:</strong> when the timer fires (inside the queue), <code>lobbyService.startAttempt</code> re-checks everything: a partner may have left, or a challenge window may have closed during the countdown. For practice it generates a fresh level set; for a challenge it copies the challenge's levels. It sets <code>startedAt</code>, <code>endsAt</code>, unlocks level 1 and saves. Each player then gets their own snapshot.</li>
+    <li><strong>Tick:</strong> every second, <code>attempt:tick { remainingMs }</code> goes to the room. Warnings are posted at 5 min, 1 min and 10 s (warnings already passed at start are skipped). At zero the attempt ends as <code>timed_out</code>.</li>
+    <li><strong>Hint timer:</strong> after each unlock, a timer fires 90 s after <code>unlockedAt</code> and emits <code>hint:available</code>, after re-checking that the level is still the current one.</li>
+    <li><strong>End:</strong> <code>flow.finish</code> calls <code>gameService.endAttempt</code>, which writes the results once (it is a no-op if the attempt already ended, so a timeout racing a last solve ends it only once), stops the timers and emits <code>attempt:ended</code>.</li>
+    <li><strong>Failure to start:</strong> if the level set can't be built (theme removed, generation error), the room goes back to the lobby with everyone unready and a system message explains why (D63).</li>
+  </ol>
+
+  <h3>8.4 Surviving restarts and reconnects</h3>
+  <ul>
+    <li>The client re-sends <code>attempt:join</code> on <em>every</em> (re)connect and gets a full snapshot, so a page refresh or a dropped connection mid-level restores the exact state (TIME-6, NFR-8).</li>
+    <li>If the server restarts, the first join after the restart creates a new runtime, which calls <code>flow.resume</code>: an <code>in_progress</code> attempt resumes ticking (or ends as timed out if its time ran out while the server was down), and a half-finished countdown goes back to the lobby (D37).</li>
+    <li>A player who disconnects in the lobby is marked not ready and any countdown stops, so a game never starts with someone offline.</li>
+    <li>If a captain removes the partner during a challenge lobby, <code>teamService</code> emits <code>members-removed</code>; the socket layer removes that player's sockets from the room and sends them <code>attempt:removed</code> (D62).</li>
+  </ul>
+
+  <h3>8.5 Every event</h3>
+  <table>
+    <thead><tr><th>Direction</th><th>Event</th><th>Payload and meaning</th></tr></thead>
+    <tbody>
+      <tr><td>C → S</td><td><code>attempt:join</code></td><td><code>{ practiceCode }</code> or <code>{ attemptId }</code>; reply is a snapshot</td></tr>
+      <tr><td>C → S</td><td><code>lobby:claimRole</code> / <code>lobby:releaseRole</code></td><td><code>{ role: 'A'|'B' }</code>; claiming clears ready</td></tr>
+      <tr><td>C → S</td><td><code>lobby:ready</code> / <code>lobby:cancel</code></td><td>Ready up; cancel a ready or the countdown</td></tr>
+      <tr><td>C → S</td><td><code>chat:send</code></td><td><code>{ text }</code>, 1–300 characters, shown as plain text</td></tr>
+      <tr><td>C → S</td><td><code>level:submit</code></td><td><code>{ order, answer }</code>; answer up to 40 characters; one per player every 2 s</td></tr>
+      <tr><td>C → S</td><td><code>hint:reveal</code></td><td><code>{ order }</code>; only once ready</td></tr>
+      <tr><td>C → S</td><td><code>attempt:quit</code></td><td>End early, keeping points</td></tr>
+      <tr><td>S → C</td><td><code>attempt:snapshot</code></td><td>This player's full view: on join, start and reconnect</td></tr>
+      <tr><td>S → C</td><td><code>lobby:update</code></td><td>Players, roles, ready flags, online flags, countdown end</td></tr>
+      <tr><td>S → C</td><td><code>attempt:tick</code></td><td><code>{ remainingMs }</code> every second</td></tr>
+      <tr><td>S → C</td><td><code>level:result</code></td><td>To the room: correct or wrong, who submitted, points or deduction</td></tr>
+      <tr><td>S → C</td><td><code>board:update</code></td><td>To the room: board, score, level bar</td></tr>
+      <tr><td>S → C</td><td><code>level:unlocked</code></td><td><strong>To each player separately</strong>: only their own half of the new level</td></tr>
+      <tr><td>S → C</td><td><code>hint:available</code></td><td><code>{ order }</code>, without the text</td></tr>
+      <tr><td>S → C</td><td><code>hint:revealed</code></td><td><code>{ order, hint, revealedBy }</code> to both players</td></tr>
+      <tr><td>S → C</td><td><code>chat:message</code></td><td>Team and system messages</td></tr>
+      <tr><td>S → C</td><td><code>attempt:removed</code></td><td>You were removed from the team and left the room</td></tr>
+      <tr><td>S → C</td><td><code>attempt:ended</code></td><td><code>{ status, result }</code></td></tr>
+    </tbody>
+  </table>
+  <p>Every client event takes an <strong>acknowledgement callback</strong> and gets <code>{ ok: true }</code> or <code>{ error, message }</code>, the same shape as REST (D39). Events are emitted <em>before</em> the ack, so when the client's promise resolves its state is already updated.</p>
+
+  <h3>8.6 Tracing an answer submission end to end</h3>
+  <ol>
+    <li><code>AnswerBox.jsx</code> passes the text up to <code>GameScreen</code> (child-to-parent communication).</li>
+    <li><code>useAttempt.submit</code> emits <code>level:submit { order, answer }</code> and awaits the ack (10-second timeout).</li>
+    <li><code>handlers.js</code> validates the payload, checks the sender is a player in this attempt, and applies the 2-second limit.</li>
+    <li><code>runtime.enqueue()</code> runs the rest after any earlier event for this attempt.</li>
+    <li><code>gameService.submitAnswer</code> finds the current level, checks the answer with <code>answers.isCorrect</code>, computes points with <code>scoring.levelPoints</code>, and saves with a <strong>conditional update</strong>.</li>
+    <li>The handler emits <code>level:result</code> and <code>board:update</code> to the room, posts a system message, and either finishes the attempt (level 5) or emits <code>level:unlocked</code> to each player with their own half and schedules the hint timer.</li>
+  </ol>
+<pre><code><span class="c">// server/src/services/gameService.js — solve a level at most once</span>
+const unsolved = { _id: attempt._id, status: 'in_progress', [`levels.${i}.solvedAt`]: null };
+const updated = await Attempt.findOneAndUpdate(unsolved, {
+  $set:  { [`levels.${i}.solvedAt`]: new Date(now), [`levels.${i}.points`]: points, ... },
+  $inc:  { levelsCleared: 1, totalPoints: points },
+  $push: { board: { order, title, reward } },
+}, { returnDocument: 'after' });
+if (!updated) return { kind: 'ignored' };   <span class="c">// someone else solved it first</span></code></pre>
+  <p>This gives two layers of protection: the queue makes events for one attempt run in order, and the conditional update makes the database itself refuse a second solve. A test fires two correct answers at once and checks the level scored once.</p>
+
+  <h3>8.7 What a player receives</h3>
+<pre><code><span class="c">// server/src/services/attemptView.js — clueFor (simplified)</span>
+return {
+  order: level.order,
+  title: level.title,
+  clue: player.role === 'A' ? level.clueA : level.clueB,   <span class="c">// own half only</span>
+  hint: { ready, text: revealed ? level.hint : null },     <span class="c">// text only after a reveal</span>
+};                                                           <span class="c">// never answer, explanation, partner half</span></code></pre>
+</section>
+
+<!-- ===================================================== 9 LEVEL ENGINE -->
+<section class="section" id="s9">
+  <h2><span class="num">9</span>The level engine</h2>
+  <p class="section-lead">How DuoSync builds a new, solvable, non-leaking set of five puzzles from a random seed, in <code>server/src/generators/</code>.</p>
+
+  <h3>9.1 Building blocks</h3>
+  <ul>
+    <li>A <strong>theme</strong> has 5 <strong>level templates</strong>. A template names a <strong>mechanic</strong> and carries <code>params</code> (ranges, pool names, theme wording in <code>params.copy</code>), a hint, a reward rule and a complete <strong>fallback</strong> level.</li>
+    <li>A theme also has <strong>pools</strong>: word lists, riddles, suspects, items and so on that generators draw from.</li>
+    <li>Each mechanic is one module exporting <code>generate(...)</code> (build a level from an RNG) and <code>solve(level, context)</code> (work out the answer from the two clue halves). The finale module also exports <code>plan</code>.</li>
+  </ul>
+
+  <h3>9.2 The 11 mechanics</h3>
+  <table>
+    <thead><tr><th>Mechanic</th><th>Role A gets</th><th>Role B gets</th><th>Randomized</th></tr></thead>
+    <tbody>
+      <tr><td><strong>decode-key</strong></td><td>Values tagged with colours or labels</td><td>The order to enter them in</td><td>Values, tags, order</td></tr>
+      <tr><td><strong>caesar</strong></td><td>An encrypted word</td><td>The shift rule and an alphabet strip</td><td>Word from a pool, shift</td></tr>
+      <tr><td><strong>rule-filter</strong></td><td>A list or table of items</td><td>A rule that leaves only the answer</td><td>Items, attributes, rule variant (7 variants)</td></tr>
+      <tr><td><strong>describe-match</strong></td><td>A row of symbols</td><td>A legend mapping symbols to values, with decoys</td><td>Symbols, mapping, decoys (3 variants)</td></tr>
+      <tr><td><strong>ordering</strong></td><td>Items with numeric values</td><td>Sort direction and output format</td><td>Values, direction</td></tr>
+      <tr><td><strong>grid-lookup</strong></td><td>A grid with one marked cell</td><td>Column and row labels</td><td>Cell position, labels</td></tr>
+      <tr><td><strong>grid-navigation</strong></td><td>A start point and a list of moves</td><td>A labelled map with landmarks</td><td>Landmarks, start, moves</td></tr>
+      <tr><td><strong>morse</strong></td><td>A Morse signal</td><td>A Morse chart</td><td>Word from a pool</td></tr>
+      <tr><td><strong>split-riddle</strong></td><td>First half of a riddle</td><td>Second half</td><td>Riddle from a pool</td></tr>
+      <tr><td><strong>arithmetic</strong></td><td>A reading (e.g. a stopped clock)</td><td>A correction rule</td><td>Reading, correction (3 variants)</td></tr>
+      <tr><td><strong>fragment-finale</strong></td><td>The order of the earlier puzzles</td><td>The rewards of the earlier puzzles</td><td>Target word or code, order</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.3 The 6 clue display types</h3>
+  <p>Clues are structured data, not free text, and each type has its own React renderer in <code>client/src/components/clues/</code>:</p>
+  <table class="t-narrow">
+    <tbody>
+      <tr><td><strong>text</strong></td><td>Paragraphs: riddles, statements, rules</td><td><strong>table</strong></td><td>Rows and columns: suspects, Morse chart, legends</td></tr>
+      <tr><td><strong>tokens</strong></td><td>Coloured chips with a value or label (6 colours, colour name always printed)</td><td><strong>grid</strong></td><td>An n × m grid with marked cells and axis labels</td></tr>
+      <tr><td><strong>symbols</strong></td><td>A row of icons from a set of 16 glyphs</td><td><strong>strip</strong></td><td>An alphabet strip with shift arrows, or a numbered alphabet</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.4 Generating a level set</h3>
+  <div class="flow">
+    <div class="box n"><b>Seed</b><small>16 random hex chars (crypto)</small></div><div class="arrow">→</div>
+    <div class="box t"><b>Plan finale</b><small>rng(<code>seed:plan</code>) fixes the rewards of levels 1–4</small></div><div class="arrow">→</div>
+    <div class="box a"><b>Generate level</b><small>rng(<code>seed:order:retry</code>)</small></div><div class="arrow">→</div>
+    <div class="box"><b>Validate</b><small>solver agrees; no half leaks</small></div><div class="arrow">→</div>
+    <div class="box g"><b>Keep</b><small>next level, with context of earlier ones</small></div>
+  </div>
+  <ol>
+    <li><strong>Seed.</strong> <code>newSeed()</code> makes 8 random bytes (16 hex characters). A challenge stores it, so its set can be rebuilt exactly for debugging.</li>
+    <li><strong>Plan the finale first.</strong> Level 5 must be solvable from the rewards of levels 1–4, so the plan picks the finale word or code first and decides which letter or digit each earlier level must reward. It skips any word that a clue or another level's answer would give away.</li>
+    <li><strong>Generate levels in order.</strong> Each generator gets an RNG, the template, the pools and a <strong>context</strong> holding the earlier levels. That is how carry-over works: in Detective, level 5's cipher shift is the shoe size found in level 3, and the killer comes from the suspects not cleared in level 2.</li>
+    <li><strong>Validate</strong> each level (below). If it fails, retry with the next key (<code>seed:order:1</code>, <code>seed:order:2</code>…) up to <strong>20 times</strong>.</li>
+    <li><strong>Fallback.</strong> If any level fails all 20 retries, the <em>whole</em> set falls back to the theme's hand-checked fixed set (and <code>usedFallback</code> is set). It must be the whole set, because the rewards are planned across all five levels (D54).</li>
+  </ol>
+
+  <h3>9.5 Deterministic randomness</h3>
+  <p>Every generator draws only from the RNG it is given. The RNG is seeded from a string key, so the same key always produces the same level. The key is hashed with <strong>FNV-1a</strong> (32-bit) and fed to <strong>mulberry32</strong>, a small, fast generator:</p>
+<pre><code><span class="c">// server/src/generators/rng.js (core)</span>
+function fnv1a(text) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i &lt; text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) &gt;&gt;&gt; 0;
+  }
+  return hash &gt;&gt;&gt; 0;
+}
+<span class="c">// createRng(key) → { float, int(min, max), pick(list), shuffle(list), sample(list, n) }</span></code></pre>
+  <p>Shuffling uses Fisher–Yates driven by the seeded RNG, so a shuffle is also repeatable.</p>
+
+  <h3>9.6 Validation: solvable and non-leaking</h3>
+  <p><code>validate.js#validateLevel</code> rejects a level unless all of these hold:</p>
+  <ul>
+    <li><strong>Solvable:</strong> the mechanic's <code>solve()</code>, given only the two clue halves (and the context), produces exactly the stored answer. This proves the puzzle has the answer the server will accept.</li>
+    <li><strong>Within limits:</strong> codes up to 4 characters, words up to 8 letters.</li>
+    <li><strong>No half gives the answer away</strong> (<code>revealsAnswer</code>, D49): the answer may appear inside a half only as one candidate among at least 3 table rows or labelled grid cells. Example: in a Morse level, the chart's "Signal" column header rules out SIGNAL as the answer. Short answers (under 3 characters) are checked by the per-mechanic solvers instead.</li>
+    <li>Clue data matches its display type (<code>validateClue</code>).</li>
+  </ul>
+  <p>Generators also re-roll early instead of producing a clue that names the answer (<code>pick.js#leaks</code>), for example the ANCHOR glyph when the answer is ANCHOR.</p>
+
+  <h3>9.7 Fresh values vs. the same values</h3>
+  <table class="t-narrow">
+    <tbody>
+      <tr><td><strong>Practice</strong></td><td>A new seed when each game starts → new values every room.</td></tr>
+      <tr><td><strong>Challenge</strong></td><td>One seed when the challenge is created → the same five levels copied into every team's attempt, so the competition is fair. A second challenge of the same theme gets different values.</td></tr>
+    </tbody>
+  </table>
+  <p>The pools were enlarged so that two seeds differ in at least 4 of 5 levels. A check over 8 themes × 100 seeds against the seeded database produced <strong>zero fallbacks</strong>.</p>
+</section>
+
+<!-- ===================================================== 10 THEMES -->
+<section class="section" id="s10">
+  <h2><span class="num">10</span>The 8 themes</h2>
+  <p class="section-lead">Each theme has a story, two roles, a timer, a reward board and five levels. The answers shown are the fallback values; real games use generated values. Every mechanic appears in at least two themes.</p>
+
+  <div class="theme"><header><b>Cyber Heist – Operation Blackout</b><span>Tech heist · 15 min · <span class="tag a">Hacker</span> / <span class="tag b">Decoder</span> · board: Fragments</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Access PIN</td><td>decode-key</td><td>tokens / tokens</td><td>9742</td><td>D</td></tr>
+      <tr><td>2</td><td>Firewall</td><td>caesar</td><td>text / strip</td><td>FIREWALL</td><td>N</td></tr>
+      <tr><td>3</td><td>Server Reboot</td><td>rule-filter</td><td>table / text</td><td>23-12-4</td><td>E</td></tr>
+      <tr><td>4</td><td>Glyph Keypad</td><td>describe-match</td><td>symbols / symbols</td><td>8315</td><td>O</td></tr>
+      <tr><td>5</td><td>Vault Finale</td><td>fragment-finale</td><td>text / text</td><td>NODE</td><td>—</td></tr>
+    </tbody></table>
+    <div class="finale">Finale: the letters D, N, E, O put in the right order spell <strong>NODE</strong>.</div>
+  </div>
+
+  <div class="theme"><header><b>Detective – Murder at Blackwood Manor</b><span>Mystery · 20 min · <span class="tag a">Inspector</span> / <span class="tag b">Pathologist</span> · board: Case notes</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Stopped Clock</td><td>arithmetic</td><td>text / text</td><td>1120</td><td>Murder at 11:20 PM</td></tr>
+      <tr><td>2</td><td>Alibi Check</td><td>rule-filter</td><td>table / text</td><td>BELLAMY</td><td>BELLAMY is cleared</td></tr>
+      <tr><td>3</td><td>Footprint</td><td>rule-filter</td><td>text / table</td><td>8</td><td>Shoe size 8</td></tr>
+      <tr><td>4</td><td>Murder Weapon</td><td>describe-match</td><td>text / table</td><td>DAGGER</td><td>Weapon: DAGGER</td></tr>
+      <tr><td>5</td><td>Dying Message</td><td>caesar</td><td>text / strip</td><td>CROWE</td><td>—</td></tr>
+    </tbody></table>
+    <div class="finale">The only theme whose finale is not fragment-finale: the rewards are <em>facts</em> on the case board. Level 5's cipher shift is the shoe size from level 3, and the killer is one of the suspects not cleared in level 2. The reveal text names the killer from the instance.</div>
+  </div>
+
+  <div class="theme"><header><b>Space Station – Station Helios Emergency</b><span>Sci-fi · 15 min · <span class="tag a">Engineer</span> / <span class="tag b">Mission Control</span> · board: Launch digits</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Oxygen Valves</td><td>ordering</td><td>table / text</td><td>2431</td><td>7</td></tr>
+      <tr><td>2</td><td>Star Map</td><td>grid-lookup</td><td>grid / grid</td><td>B9</td><td>3</td></tr>
+      <tr><td>3</td><td>Power Routing</td><td>decode-key</td><td>tokens / tokens</td><td>4681</td><td>9</td></tr>
+      <tr><td>4</td><td>Distress Signal</td><td>morse</td><td>text / table</td><td>MAYDAY</td><td>5</td></tr>
+      <tr><td>5</td><td>Escape Pod Launch</td><td>fragment-finale</td><td>text / text</td><td>5793</td><td>—</td></tr>
+    </tbody></table>
+    <div class="finale">Finale: the launch digits 7, 3, 9, 5 in the right order give the code <strong>5793</strong>.</div>
+  </div>
+
+  <div class="theme"><header><b>Pirate – Blackbeard's Lost Treasure</b><span>Adventure · 18 min · <span class="tag a">Deckhand</span> / <span class="tag b">Navigator</span> · board: Treasure log</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Torn Parchment</td><td>split-riddle</td><td>text / text</td><td>MAP</td><td>MAP</td></tr>
+      <tr><td>2</td><td>Island Walk</td><td>grid-navigation</td><td>text / grid</td><td>SKULL</td><td>SKULL</td></tr>
+      <tr><td>3</td><td>Pirate Code</td><td>describe-match</td><td>symbols / symbols</td><td>PARROT</td><td>PARROT</td></tr>
+      <tr><td>4</td><td>Cursed Chest</td><td>rule-filter</td><td>table / text</td><td>AMULET</td><td>AMULET</td></tr>
+      <tr><td>5</td><td>Captain's Password</td><td>fragment-finale</td><td>text / text</td><td>MAPS</td><td>—</td></tr>
+    </tbody></table>
+    <div class="finale">Finale uses <em>first letters</em>: M(AP), S(KULL), P(ARROT), A(MULET) rearranged spell <strong>MAPS</strong>. The plan checks every finale word can be spelled from the level pools.</div>
+  </div>
+
+  <div class="theme"><header><b>Haunted Asylum – The Ward 13 Séance</b><span>Horror · 20 min · <span class="tag a">Medium</span> / <span class="tag b">Archivist</span> · board: Spirit letters</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Flickering Lights</td><td>morse</td><td>text / table</td><td>ATTIC</td><td>D</td></tr>
+      <tr><td>2</td><td>Patient Files</td><td>rule-filter</td><td>text / table</td><td>17</td><td>A</td></tr>
+      <tr><td>3</td><td>Whispers in the Walls</td><td>split-riddle</td><td>text / text</td><td>ECHO</td><td>E</td></tr>
+      <tr><td>4</td><td>Portrait Hall</td><td>ordering</td><td>table / text</td><td>8635</td><td>N</td></tr>
+      <tr><td>5</td><td>The Séance</td><td>fragment-finale</td><td>text / text</td><td>EDNA</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="theme"><header><b>Tomb of the Sun King – The Golden Mask</b><span>Ancient myth · 18 min · <span class="tag a">Explorer</span> / <span class="tag b">Scholar</span> · board: Sacred digits</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Hieroglyph Wall</td><td>describe-match</td><td>symbols / symbols</td><td>SCARAB</td><td>4</td></tr>
+      <tr><td>2</td><td>Canopic Jars</td><td>decode-key</td><td>tokens / tokens</td><td>2169</td><td>7</td></tr>
+      <tr><td>3</td><td>Sundial</td><td>arithmetic</td><td>text / text</td><td>0515 (also 515)</td><td>1</td></tr>
+      <tr><td>4</td><td>Pressure Plates</td><td>grid-navigation</td><td>text / grid</td><td>COBRA</td><td>5</td></tr>
+      <tr><td>5</td><td>Mask Chamber</td><td>fragment-finale</td><td>text / text</td><td>1547</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="theme"><header><b>Alchemist's Tower – The Midnight Elixir</b><span>Fantasy · 15 min · <span class="tag a">Apprentice</span> / <span class="tag b">Grimoire Keeper</span> · board: Runes</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Potion Shelf</td><td>rule-filter</td><td>table / text</td><td>6-4-1</td><td>O</td></tr>
+      <tr><td>2</td><td>Rune Lock</td><td>caesar</td><td>text / strip</td><td>MANDRAKE</td><td>T</td></tr>
+      <tr><td>3</td><td>Alchemy Scales</td><td>ordering</td><td>table / text</td><td>2795</td><td>E</td></tr>
+      <tr><td>4</td><td>Spellbook Index</td><td>grid-lookup</td><td>grid / grid</td><td>Q3</td><td>M</td></tr>
+      <tr><td>5</td><td>The Elixir</td><td>fragment-finale</td><td>text / text</td><td>TOME</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="theme"><header><b>Polar Expedition – Whiteout at Camp Aurora</b><span>Survival · 18 min · <span class="tag a">Navigator</span> / <span class="tag b">Radio Operator</span> · board: Frequency digits</span></header>
+    <table><thead><tr><th>#</th><th>Level</th><th>Mechanic</th><th>Clues A / B</th><th>Fallback answer</th><th>Reward</th></tr></thead><tbody>
+      <tr><td>1</td><td>Whiteout Walk</td><td>grid-navigation</td><td>text / grid</td><td>CAIRN</td><td>3</td></tr>
+      <tr><td>2</td><td>Radio Static</td><td>morse</td><td>text / table</td><td>FROST</td><td>8</td></tr>
+      <tr><td>3</td><td>Supply Crates</td><td>rule-filter</td><td>table / text</td><td>14-9-2</td><td>6</td></tr>
+      <tr><td>4</td><td>Fuel Gauge</td><td>arithmetic</td><td>text / text</td><td>295</td><td>1</td></tr>
+      <tr><td>5</td><td>Rescue Flare</td><td>fragment-finale</td><td>text / text</td><td>1368</td><td>—</td></tr>
+    </tbody></table>
+  </div>
+
+  <p>The 4 themes in the PRD are Cyber Heist, Detective, Space Station and Pirate. The other 4 (Haunted Asylum, Tomb of the Sun King, Alchemist's Tower, Polar Expedition) were added to cover more genres, using only the existing 11 mechanics (D42). The full design of every theme, including palettes, fonts and pool rules, is in <code>docs/themed-puzzle-sets.md</code>.</p>
+</section>
+
+<!-- ===================================================== 11 FRONTEND -->
+<section class="section" id="s11">
+  <h2><span class="num">11</span>Frontend in detail</h2>
+  <p class="section-lead">The React client: routing, authentication state, data hooks, the game state reducer, and the components that draw the game.</p>
+
+  <h3>11.1 Routes</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Path</th><th>Page</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code></td><td>Landing (split DuoSync wordmark)</td><td>anyone</td></tr>
+      <tr><td><code>/login</code>, <code>/signup</code>, <code>/guest</code></td><td>Login, Signup, GuestEntry</td><td>anyone</td></tr>
+      <tr><td><code>/dashboard</code></td><td>Dashboard: practice, teams, create or open a challenge</td><td>players and guests</td></tr>
+      <tr><td><code>/teams</code>, <code>/teams/:id</code></td><td>MyTeams, TeamPage</td><td>players</td></tr>
+      <tr><td><code>/teams/join</code>, <code>/teams/join/:code</code></td><td>JoinTeam (code typed or from the invite link)</td><td>players</td></tr>
+      <tr><td><code>/practice</code></td><td>PracticeHome: theme picker, create or join a room</td><td>players and guests</td></tr>
+      <tr><td><code>/play/:code</code></td><td>PlayPage: a practice game</td><td>players and guests</td></tr>
+      <tr><td><code>/challenges/new</code></td><td>CreateChallenge</td><td>players</td></tr>
+      <tr><td><code>/challenge/:code</code></td><td>ChallengePage: details, countdown, enter, play / view results</td><td>players</td></tr>
+      <tr><td><code>/challenge/:code/play</code></td><td>ChallengePlay: a challenge game</td><td>players</td></tr>
+      <tr><td><code>*</code></td><td>NotFound</td><td>anyone</td></tr>
+    </tbody>
+  </table>
+  <p><code>ProtectedRoute</code> checks the signed-in identity. If nobody is signed in, it redirects to <code>/login?next=/the/page</code>; after login the user returns there. <code>utils/safeNext.js</code> accepts <code>next</code> only if it resolves to the same origin and contains no control characters or backslashes, which blocks open-redirect tricks such as <code>//evil.com</code> (D19, D29).</p>
+
+  <h3>11.2 State and data</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Piece</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>context/AuthContext.jsx</code></td><td>Holds the token and the current user or guest; loads <code>/auth/me</code> on start; exposes login, signup, guest and logout. <code>useAuth()</code> reads it.</td></tr>
+      <tr><td><code>api/client.js</code></td><td>The fetch wrapper: base URL from <code>VITE_API_URL</code>, adds the bearer token, parses <code>{ error, message }</code>, 60-second timeout, shows a "server is waking up" hint after 5 s (Render cold start), and treats a non-JSON 200 reply as <code>BAD_RESPONSE</code> (catches a wrong API URL).</td></tr>
+      <tr><td><code>api/socket.js</code></td><td>Creates a Socket.io connection with the token.</td></tr>
+      <tr><td><code>hooks/useForm.js</code></td><td>Form values, regex validation per field, and mapping server <code>details</code> back onto fields.</td></tr>
+      <tr><td><code>hooks/useAsync.js</code></td><td>Loading / error / data / reload for any page that fetches.</td></tr>
+      <tr><td><code>hooks/useNow.js</code></td><td>A clock that re-renders every second (challenge countdowns).</td></tr>
+      <tr><td><code>hooks/useAttempt.js</code></td><td>The live game: connects, joins on every (re)connect, maps 11 server events to reducer actions, exposes actions (claim role, ready, cancel, chat, submit, reveal hint, quit) that resolve with the ack; reports online / offline / error.</td></tr>
+      <tr><td><code>game/attemptReducer.js</code></td><td>A pure reducer: <code>snapshot</code> replaces the state; <code>lobby</code>, <code>tick</code>, <code>result</code>, <code>unlocked</code>, <code>board</code>, <code>hintAvailable</code>, <code>hintRevealed</code>, <code>chat</code>, <code>removed</code>, <code>ended</code> each update one part. The client only ever reflects what the server said.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.3 Components</h3>
+  <ul>
+    <li><strong>AttemptScreen</strong> chooses what to show from the attempt status: Lobby, GameScreen, Results, or a "removed from team" message. Practice and challenges share it.</li>
+    <li><strong>Lobby</strong>: story, two <strong>RoleCard</strong>s, Ready / Cancel, the invite box (practice only), countdown, ChatPanel.</li>
+    <li><strong>GameScreen</strong>: <strong>TimerDisplay</strong> (a <em>class component</em>, for Syllabus Unit II), <strong>LevelBar</strong>, <strong>ClueView</strong>, <strong>HintPanel</strong>, <strong>AnswerBox</strong>, <strong>Board</strong>, <strong>ResultFlash</strong> (correct / wrong shown with an icon and text, not just colour), ChatPanel. On phones the panels become tabs.</li>
+    <li><strong>ClueView</strong> picks a renderer by clue type (dynamic composition): <strong>TextClue</strong>, <strong>TokensClue</strong>, <strong>TableClue</strong>, <strong>StripClue</strong>, <strong>SymbolsClue</strong> (using <strong>Glyph</strong>, 16 SVG icons), <strong>GridClue</strong>.</li>
+    <li><strong>Results</strong>: the breakdown table, bonus, total, stars and ending text.</li>
+    <li>Shared: <strong>Layout</strong> (header, nav, <code>children</code>), <strong>FormField</strong>, <strong>StatusMessage</strong>, <strong>ConfirmButton</strong> (two-step for destructive actions), <strong>TeamCard</strong>, <strong>ErrorBoundary</strong> (catches render errors so the page is never blank). Shared components declare PropTypes; shapes live in <code>components/shapes.js</code> and <code>game/gameShapes.js</code>.</li>
+  </ul>
+
+  <h3>11.4 Styling and quality</h3>
+  <ul>
+    <li><code>styles/base.css</code> defines design tokens as CSS custom properties; <code>game.css</code> styles the game. Per-theme styles are planned for Phase 6.</li>
+    <li>Works from 360 px wide with no horizontal scroll; checked with headless-browser walk-throughs.</li>
+    <li>Chat and names are rendered as plain text by React, so typed HTML can't run.</li>
+    <li>The production build is 116.5 KB of gzipped JavaScript and 5 KB of CSS, well under the 300 KB budget (NFR-12). Lint (oxlint) is clean.</li>
+  </ul>
+</section>
+
+<!-- ===================================================== 12 SECURITY / NFR -->
+<section class="section" id="s12">
+  <h2><span class="num">12</span>Security, integrity and NFRs</h2>
+  <p class="section-lead">How each non-functional requirement from the PRD is met in code, and which are still to come.</p>
+
+  <table>
+    <thead><tr><th>NFR</th><th>Requirement</th><th>How it is met</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Answers and partner's half never reach the browser</td><td>Single view builder <code>attemptView</code>; named fields only; hint text only after reveal; tests inspect every socket frame</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>2</td><td>Slow password hashing; expiring tokens</td><td>bcrypt cost 10; JWT 7 days (accounts), 24 hours (guests)</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>3</td><td>Every route and event checks the token and membership</td><td><code>requireAuth</code>/<code>requirePlayer</code>; socket handshake; <code>loadMembership</code> on every event</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>4</td><td>A team's events only reach that team</td><td>Room <code>attempt:&lt;id&gt;</code>; private events per player; removed players are evicted</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>5</td><td>Server-side validation; no NoSQL injection; plain text</td><td>express-validator; socket <code>validate.js</code> (<code>str</code>, <code>int</code>, <code>oneOf</code>); non-strings refused; React escapes text</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>6</td><td>10 auth attempts per minute per IP</td><td><code>express-rate-limit</code> on signup, login, guest</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>7</td><td>Scores only on the server; one attempt per team</td><td><code>scoring.js</code>; unique partial indexes</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>8</td><td>Server is the source of truth; reload shows server state</td><td>Snapshot on every join; reducer only applies server events</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>9</td><td>Submissions one at a time; solve once</td><td>Per-attempt promise queue + conditional updates</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>10</td><td>Events under 500 ms; timers within 1 s</td><td>Server-driven tick; same-server sockets</td><td><span class="tag wip">To measure</span></td></tr>
+      <tr><td>11</td><td>Leaderboard of 100 teams under 1 s</td><td>Leaderboards come in Phase 4</td><td><span class="tag no">Phase 4</span></td></tr>
+      <tr><td>12</td><td>Bundle under 300 KB gzipped</td><td>116.5 KB</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>13</td><td>25 concurrent attempts on free tier</td><td>Lightweight in-process runtimes; to load-test</td><td><span class="tag wip">To measure</span></td></tr>
+      <tr><td>15</td><td>360–1920 px, 44 px touch targets</td><td>Responsive CSS; checked at 360 px</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>16</td><td>Contrast, keyboard, not colour alone</td><td>Icon + text for results; colour names printed on tokens; theme contrast in Phase 6</td><td><span class="tag wip">Partial</span></td></tr>
+      <tr><td>18</td><td>Windows in UTC, shown in local time</td><td>Dates must carry <code>Z</code> or an offset; <code>utils/time.js</code> formats locally</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>19</td><td>MVC, env config, README</td><td>Folder structure; <code>config/env.js</code>; README</td><td><span class="tag ok">Done</span></td></tr>
+      <tr><td>20</td><td>One error handler; no blank pages</td><td><code>errorHandler</code>; <code>ErrorBoundary</code>; friendly messages</td><td><span class="tag ok">Done</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Other protections worth knowing</h3>
+  <ul>
+    <li><strong>helmet</strong> sets secure headers; the JSON body is capped at 20 KB; answers at 40 characters; chat at 300.</li>
+    <li><strong>CORS</strong> allows only the configured client origins, for both REST and sockets.</li>
+    <li><strong>Codes</strong> are made with <code>crypto.randomInt</code>, not <code>Math.random</code>.</li>
+    <li><strong>Optimistic concurrency</strong> on team changes: removing a member updates only if the member set is still what was read; otherwise 409 <code>TEAM_CHANGED</code> (D23, D64).</li>
+    <li><strong>Team changes during a challenge:</strong> a team can't remove or lose a member while playing (<code>TEAM_IN_ATTEMPT</code>); before the start, a replaced partner is synced into the entry after checking they aren't already in that challenge.</li>
+  </ul>
+</section>
+
+<!-- ===================================================== 13 TESTING -->
+<section class="section" id="s13">
+  <h2><span class="num">13</span>Testing</h2>
+  <p class="section-lead">483 backend tests in 28 Jest suites, run against a real MongoDB in memory, with real HTTP requests and real socket connections.</p>
+
+  <h3>13.1 Approach</h3>
+  <ul>
+    <li><strong>Jest</strong> runs the suites; <strong>Supertest</strong> calls the Express app (built by <code>createApp()</code>) without opening a port; <strong>socket.io-client</strong> connects two simulated players to a real Socket.io server; <strong>mongodb-memory-server</strong> starts a throwaway MongoDB for each run.</li>
+    <li>Socket tests pass short timers through the socket options (<code>countdownMs</code>, <code>tickMs</code>, <code>hintDelayMs</code>, <code>timerMs</code>) and can pin the level set to the fixed fallback (<code>levelSetFor</code>), so games are fast and predictable.</li>
+    <li>Bugs found in reviews were reproduced by a failing test first, then fixed.</li>
+  </ul>
+
+  <h3>13.2 Suites</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Area</th><th>Suites</th><th>What they prove</th></tr></thead>
+    <tbody>
+      <tr><td>App basics</td><td><code>app</code>, <code>cors</code>, <code>codeService</code></td><td>Health route, 404 JSON, error shapes, allowed origins, code alphabet</td></tr>
+      <tr><td>Auth</td><td><code>auth</code>, <code>authMiddleware</code></td><td>Signup, login, guest, <code>/me</code>, rate limit, injection attempts refused, guests blocked from player routes</td></tr>
+      <tr><td>Teams</td><td><code>teams</code>, <code>teamJoin</code>, <code>teamLeave</code></td><td>Create, view, invite codes; two players racing for the last seat → exactly one wins; leave, captain hand-over, archive</td></tr>
+      <tr><td>Rules</td><td><code>answers</code>, <code>scoring</code></td><td>Normalization edge cases; the points formula, bonus and stars</td></tr>
+      <tr><td>Privacy</td><td><code>attemptView</code></td><td>No answer, explanation, partner half or unrevealed hint in any view</td></tr>
+      <tr><td>Themes and content</td><td><code>themes</code>, <code>themedPuzzleSets</code></td><td>Seeding; every fallback level solved from its own clues; every pool rule (e.g. every Pirate finale word can be spelled)</td></tr>
+      <tr><td>Level engine</td><td><code>rng</code>, <code>validate</code>, <code>generators/basic</code>, <code>variants</code>, <code>detective</code>, <code>levelSet</code></td><td>Repeatable RNG; validator catches leaks; 200 seeds per template all valid; Detective carry-over over 300 seeds; whole sets</td></tr>
+      <tr><td>Practice and challenges</td><td><code>practice</code>, <code>challenges</code>, <code>challengeEntries</code></td><td>Rooms; create / view / edit / delete challenges; one entry per team and per member; partner replacement</td></tr>
+      <tr><td>Real time</td><td><code>socketJoin</code>, <code>socketLobby</code>, <code>socketGame</code>, <code>socketHint</code>, <code>socketChallenge</code>, <code>startGuard</code></td><td>Join rules; roles, ready, countdown and cancel; full games; double submit scores once; reconnect restores state; hints; challenge windows; failed starts return to the lobby</td></tr>
+    </tbody>
+  </table>
+  <p>Running <code>npm test</code> the first time downloads a MongoDB binary (~780 MB unpacked) into <code>server/node_modules/.cache</code>; later runs take about a minute.</p>
+
+  <h3>13.3 Beyond unit tests</h3>
+  <ul>
+    <li><strong>Browser walk-throughs</strong> with headless Edge/Chrome and two isolated sessions: Phase 1 (21/21 checks), Phase 2 lobby (13/13) and full game (21/21), including one at 360 px, a double submit, a refresh mid-level, and 97 captured WebSocket frames with no answer or partner half.</li>
+    <li><strong>Mutation check:</strong> two deliberately wrong values in the theme content made exactly two tests fail.</li>
+    <li><strong>Independent reviews</strong> of each phase branch before merging (Phase 1: 3 Important issues fixed; Phase 2: 3 Important fixed; Phase 3: 1 Important fixed).</li>
+    <li>There are no automated client tests yet; the client is covered by lint, the production build and the walk-throughs.</li>
+  </ul>
+</section>
+
+<!-- ===================================================== 14 RUN / DEPLOY -->
+<section class="section" id="s14">
+  <h2><span class="num">14</span>Running and deploying</h2>
+  <p class="section-lead">How to run DuoSync on your own machine, the environment variables, and how the hosted version is set up.</p>
+
+  <h3>14.1 Run locally (Node.js 22+)</h3>
+<pre><code>npm --prefix server install
+npm --prefix client install
+cp client/.env.example client/.env
+
+<span class="c"># Option A: no database setup — API on a throwaway in-memory MongoDB</span>
+npm --prefix server run dev:memory      <span class="c"># API on http://localhost:4000</span>
+npm run dev:client                      <span class="c"># app on http://localhost:5173</span>
+
+<span class="c"># Option B: Atlas or a local MongoDB</span>
+cp server/.env.example server/.env      <span class="c"># set MONGODB_URI and JWT_SECRET</span>
+npm run dev:server
+npm run dev:client
+
+npm test                                <span class="c"># all backend tests</span>
+npm --prefix server run seed            <span class="c"># upsert the 8 themes; create the admin if SEED_ADMIN_* set</span></code></pre>
+
+  <h3>14.2 Environment variables</h3>
+  <table class="t-narrow">
+    <thead><tr><th>Variable</th><th>Where</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>MONGODB_URI</code></td><td>server</td><td>MongoDB connection string</td></tr>
+      <tr><td><code>JWT_SECRET</code></td><td>server</td><td>Long random string that signs tokens (Render generates it)</td></tr>
+      <tr><td><code>CLIENT_ORIGIN</code></td><td>server</td><td>Allowed client URL(s), comma-separated</td></tr>
+      <tr><td><code>PORT</code></td><td>server</td><td>Default 4000</td></tr>
+      <tr><td><code>AUTH_RATE_LIMIT</code></td><td>server</td><td>Auth requests per minute per IP (default 10)</td></tr>
+      <tr><td><code>SEED_ADMIN_EMAIL</code>, <code>_USERNAME</code>, <code>_PASSWORD</code></td><td>server</td><td>Optional; used by <code>npm run seed</code> to create or promote the admin</td></tr>
+      <tr><td><code>VITE_API_URL</code></td><td>client</td><td>API base URL, no trailing slash</td></tr>
+    </tbody>
+  </table>
+
+  <h3>14.3 Hosting</h3>
+  <ol>
+    <li><strong>MongoDB Atlas (M0):</strong> create a cluster and database user; allow <code>0.0.0.0/0</code> under Network Access because Render's outgoing IPs change.</li>
+    <li><strong>Render:</strong> a Blueprint reads <code>render.yaml</code> at the repo root (<code>rootDir: server</code>). Set <code>MONGODB_URI</code> and <code>CLIENT_ORIGIN</code>. Check <code>/api/health</code>.</li>
+    <li><strong>Vercel:</strong> root directory <code>client</code>, Vite preset, <code>VITE_API_URL</code> set to the Render URL. <code>vercel.json</code> rewrites every path to <code>index.html</code>.</li>
+    <li>Optionally run <code>npm run seed</code> once in the Render shell to create the admin. Themes seed themselves at first boot either way.</li>
+  </ol>
+  <div class="callout warn"><span class="label">Before a demo</span><p>The free Render instance sleeps when idle and takes a while to wake. Open <code>https://duosync-api.onrender.com/api/health</code> a few minutes before presenting. The client also shows a "server is waking up" message after 5 seconds.</p></div>
+</section>
+
+<!-- ===================================================== 15 PROCESS -->
+<section class="section" id="s15">
+  <h2><span class="num">15</span>Process, decisions and status</h2>
+  <p class="section-lead">How the project was built in phases, the most important design decisions, what is finished, and what is left.</p>
+
+  <h3>15.1 Phases</h3>
+  <table>
+    <thead><tr><th>Phase</th><th>Scope</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>1 Foundation</td><td>Accounts, guest tokens, teams with invite codes, router shell, deployment</td><td><span class="tag ok">Done</span> verified on the hosted site (9 Nov 2026)</td></tr>
+      <tr><td>2 Core attempt</td><td>Socket.io, practice rooms, lobby with roles, chat, server timer, Cyber Heist, scoring, results</td><td><span class="tag wip">Code done</span> hosted two-device check pending</td></tr>
+      <tr><td>3 Challenges + level engine</td><td>8 themes in MongoDB, generators for all 11 mechanics, challenges with windows, entries, hints, grid clues, challenge pages</td><td><span class="tag wip">Code done</span> merged into <code>main</code> locally; not yet pushed or deployed</td></tr>
+      <tr><td>4 Competition + resilience</td><td>Leaderboards (aggregation), pause on disconnect with a 60 s grace and 3-minute budget, results API</td><td><span class="tag no">Not started</span></td></tr>
+      <tr><td>5 Admin + organizers</td><td>Admin panel for themes and levels, organizer role, public challenges listing</td><td><span class="tag no">Not started</span></td></tr>
+      <tr><td>6 Polish + hardening</td><td>Per-theme visual styles, audio, accessibility pass</td><td><span class="tag no">Not started</span></td></tr>
+    </tbody>
+  </table>
+  <p>Each phase had a written plan (<code>docs/superpowers/plans/</code>), was built on its own branch, reviewed as a whole by an independent reviewer, fixed, and then merged. <code>CONTEXT.md</code> logs every job; <code>DECISIONS.md</code> records 66 decisions made where the PRD was silent.</p>
+
+  <h3>15.2 Key decisions</h3>
+  <table class="t-narrow">
+    <thead><tr><th>#</th><th>Decision</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>D2</td><td>CommonJS, Express 5, Node 22</td><td>Syllabus names CommonJS; Express 5 handles async errors</td></tr>
+      <tr><td>D4</td><td>Roles read from the DB per request, not stored in the JWT</td><td>A role grant applies without re-login</td></tr>
+      <tr><td>D6</td><td>Code alphabet without I, O, 0, 1</td><td>Codes are read aloud and typed</td></tr>
+      <tr><td>D13</td><td>Team join as one atomic update</td><td>Never a team of three</td></tr>
+      <tr><td>D14</td><td>Practice and challenge share the Attempt model</td><td>One game engine for both</td></tr>
+      <tr><td>D15</td><td>In-process runtimes on a single instance, rebuilt from the DB</td><td>Free tier is one instance; no Redis needed</td></tr>
+      <tr><td>D16</td><td>All attempt data through one view function</td><td>One place to audit NFR-1</td></tr>
+      <tr><td>D17</td><td>Seeded mulberry32 keyed by <code>seed:order:retry</code></td><td>Level sets can be regenerated from the seed</td></tr>
+      <tr><td>D39</td><td>Socket acks with the REST error shape</td><td>Client and tests can await each action</td></tr>
+      <tr><td>D42</td><td>Four extra themes in new genres</td><td>Variety, using only existing mechanics</td></tr>
+      <tr><td>D49</td><td>Answer may appear in a half only among ≥3 candidates</td><td>Defines "no half shows the answer" precisely</td></tr>
+      <tr><td>D50</td><td>Themes in MongoDB; seed only when empty</td><td>Admin edits survive restarts</td></tr>
+      <tr><td>D51</td><td>Theme snapshot on challenges and attempts</td><td>Later theme edits don't change existing games</td></tr>
+      <tr><td>D54</td><td>Fallback is all-or-nothing</td><td>Rewards are planned across the set</td></tr>
+      <tr><td>D57</td><td>Challenge status computed, never stored</td><td>A stored status would go stale</td></tr>
+      <tr><td>D62</td><td>Removed partner evicted from the room via an EventEmitter</td><td>Keeps team service and socket layer decoupled</td></tr>
+    </tbody>
+  </table>
+
+  <h3>15.3 Known gaps (none blocks the demo)</h3>
+  <ul>
+    <li><strong>Races with low odds:</strong> some team-change writes to attempts run outside the per-attempt queue (parked for Phase 4); the <code>maxTeams</code> check is not atomic with the entry; <code>ensureSeeded</code> could double-insert if two instances boot at the same moment.</li>
+    <li><strong>Silent failures:</strong> after a server restart, a hint whose delay already passed is not re-announced (the snapshot still shows it as ready).</li>
+    <li><strong>Generator guards:</strong> a few helpers (<code>pick([])</code>, <code>int(min&gt;max)</code>) have no guards for impossible inputs.</li>
+    <li><strong>Tests:</strong> some use fixed waits; no client tests.</li>
+    <li><strong>Client polish:</strong> small grid accessibility issues; a couple of pages run extra 1-second timers; the delete button shows even when teams have entered (the server still refuses).</li>
+  </ul>
+
+  <h3>15.4 Next steps</h3>
+  <ol>
+    <li>Push <code>main</code> so Render and Vercel redeploy.</li>
+    <li>Check <code>GET /api/themes</code> returns 8 themes on the hosted API; optionally seed the admin.</li>
+    <li>Run the Phase 2 gate (two devices finish Cyber Heist) and the Phase 3 gate (two teams on two networks play the same challenge and see matching clues; a second challenge of the same theme shows different values).</li>
+    <li>Start Phase 4: leaderboards with aggregation pipelines, pause and resume on disconnect.</li>
+  </ol>
+</section>
+
+<!-- ===================================================== 16 SYLLABUS + VIVA -->
+<section class="section" id="s16">
+  <h2><span class="num">16</span>Syllabus mapping and viva prep</h2>
+  <p class="section-lead">Where each MCA261IA unit and course outcome shows up in the code, and short answers to questions an examiner is likely to ask.</p>
+
+  <h3>16.1 Units</h3>
+  <table>
+    <thead><tr><th>Unit</th><th>Topic</th><th>Where it is in DuoSync</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>I</td><td>MERN, MVC, Node modules, event-driven programming, closures, Express, middleware</td><td>MVC backend; CommonJS modules; core <code>crypto</code>, <code>http</code>, <code>events</code>; Socket.io events; timer closures in the runtime; middleware for auth, validation, rate limit, errors</td><td><span class="tag ok">Built</span></td></tr>
+      <tr><td>II</td><td>React components, classes, JSX, props, PropTypes, children, composition, state, events, child-to-parent</td><td>ClueView composes a renderer by type; PropTypes on shared components; Layout uses <code>children</code>; AnswerBox passes submits up; TimerDisplay is a class component; stateless display components</td><td><span class="tag ok">Built</span></td></tr>
+      <tr><td>III</td><td>MongoDB, Mongoose schemas and models, CRUD, defaults, getters/setters</td><td>7 collections; defaults (<code>status: 'entered'</code>, <code>stars: 0</code>); setters that uppercase codes; validators on usernames, team size and level order. A formatting getter is planned</td><td><span class="tag ok">Built</span></td></tr>
+      <tr><td>IV</td><td>REST, HTTP methods, JSON, routing, list and create APIs, error handling</td><td>The REST API in section 7; central error handler</td><td><span class="tag ok">Built</span></td></tr>
+      <tr><td>V</td><td>React Router: params, query strings, programmatic navigation, nested routes; forms; Update and Delete APIs</td><td><code>/challenge/:code</code>, <code>/teams/join/:code</code>; <code>?next=</code>; redirects after login and create; challenge PATCH and DELETE. Nested admin routes and filter forms come with Phase 5</td><td><span class="tag wip">Mostly</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>16.2 Course outcomes</h3>
+  <table class="t-narrow">
+    <tbody>
+      <tr><td><strong>CO1</strong> MVC concepts</td><td>Trace an answer submission (section 8.6) or a challenge creation (section 7) from React view → controller/handler → service → model.</td></tr>
+      <tr><td><strong>CO2</strong> MVC with MERN</td><td>React = view, Express controllers and socket handlers = controllers, Mongoose = models, all used by the challenge feature.</td></tr>
+      <tr><td><strong>CO3</strong> Build a full-stack app</td><td>The hosted product on Vercel, Render and Atlas.</td></tr>
+      <tr><td><strong>CO4</strong> Analyze structure and function</td><td>The PRD, the MVC structure, the decision log and the 483-test report.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>16.3 Likely viva questions</h3>
+  <div class="qa"><div class="q">How do you stop a player from seeing the answer in the browser?</div><p>The answer never leaves the server. All data for a player is built by <code>attemptView.js</code>, which copies named fields and picks only the clue half for that player's role. Answers are checked on the server. Tests capture every socket payload of a full game and assert no answer or partner half appears.</p></div>
+  <div class="qa"><div class="q">What happens if both players submit the correct answer at the same moment?</div><p>Two layers: the per-attempt promise queue runs the two events one after another, and the solve is a conditional update with <code>levels.i.solvedAt: null</code> in the filter. The second update matches nothing, so it is ignored and the level is scored once.</p></div>
+  <div class="qa"><div class="q">Why Socket.io and not just REST?</div><p>The game needs the server to push events: the partner's chat, the other player's solve, the timer tick, hint availability. Polling would be slow and wasteful. Socket.io gives rooms, acknowledgements and automatic reconnection, and runs on the same server and token as REST.</p></div>
+  <div class="qa"><div class="q">How does the timer stay in sync on both screens?</div><p>Only the server keeps time. It saves <code>endsAt</code> at the start and broadcasts the remaining time every second. Clients only display it, so both screens show the same value.</p></div>
+  <div class="qa"><div class="q">How are puzzles generated, and how do you know they are solvable?</div><p>From a random seed, each template's generator builds a level with a seeded RNG. A per-mechanic solver then works out the answer from the two halves; if it doesn't match the stored answer, or one half reveals the answer alone, the level is rejected and retried (up to 20 times), else the whole set falls back to hand-checked values.</p></div>
+  <div class="qa"><div class="q">Why do all teams in a challenge get the same puzzles?</div><p>The level set is generated once when the challenge is created and stored on it. When a team starts, the challenge's levels are copied into their attempt. That makes scores comparable.</p></div>
+  <div class="qa"><div class="q">How do you make sure a team never has three members?</div><p>The join is one <code>findOneAndUpdate</code> whose filter requires that <code>memberIds.1</code> does not exist. MongoDB applies filter and update atomically, so only one of two racing joins can succeed. A schema validator also limits the array to 2.</p></div>
+  <div class="qa"><div class="q">How do you stop a team from playing a challenge twice?</div><p>A unique partial index on <code>{ challengeId, teamId }</code> in the attempts collection, plus one on <code>{ challengeId, memberIds }</code> so a player can't enter with two different teams. The database rejects the duplicate even under a race.</p></div>
+  <div class="qa"><div class="q">Where is MVC in this project?</div><p>Models in <code>server/src/models</code>; React as the view; routes and controllers as the controller layer, with business rules in services. Example: <code>JoinTeam.jsx</code> → <code>api/teams.js</code> → <code>POST /api/teams/join</code> → <code>teamRoutes</code> → <code>teamController.join</code> → <code>teamService.joinTeam</code> → <code>Team</code> model.</p></div>
+  <div class="qa"><div class="q">How is the password stored and the user authenticated?</div><p>bcrypt hash at cost 10, never the password itself. Login returns a signed JWT (7 days) that the client sends as a bearer token; middleware verifies it on every request and loads the user's roles from the database.</p></div>
+  <div class="qa"><div class="q">What happens if the server restarts during a game?</div><p>All game state is in MongoDB. When a player reconnects, a new runtime is created and <code>resume()</code> restarts the tick from the saved <code>endsAt</code> (or ends the game if time ran out). A countdown in progress goes back to the lobby. The player gets a full snapshot.</p></div>
+  <div class="qa"><div class="q">Where do you use closures and the event-driven model?</div><p>The countdown, tick and hint timers are closures over the attempt's runtime. Socket events and the <code>attemptEvents</code> EventEmitter (team service → socket layer) are event-driven.</p></div>
+  <div class="qa"><div class="q">What is a Mongoose setter here?</div><p>Team invite codes, challenge codes and practice codes have a setter that trims and uppercases the value, so <code>abcd2345</code> and <code>ABCD2345</code> find the same team.</p></div>
+  <div class="qa"><div class="q">How is the score calculated?</div><p><code>max(30, 100 − ⌊(t−60)⁺/6⌋ − 10·wrong − 25·hint)</code> per level, plus 1 point per 5 seconds left if all 5 are solved. Stars: 1 for finishing, 2 at 350, 3 at 450.</p></div>
+  <div class="qa"><div class="q">How did you test real-time behaviour?</div><p>Jest starts the real server with an in-memory MongoDB and connects two <code>socket.io-client</code> players. Tests use short timers and fixed level sets, then play whole games: lobby, countdown, answers, races, reconnects, hints and endings.</p></div>
+  <div class="qa"><div class="q">What would you change to scale to many servers?</div><p>Move the per-attempt state (queue, timers, sockets) off a single process: use the Socket.io Redis adapter for rooms, a shared lock or queue per attempt, and a single scheduler for timers.</p></div>
+</section>
+
+<!-- ===================================================== GLOSSARY -->
+<section class="section" id="s17">
+  <h2><span class="num">A</span>Glossary</h2>
+  <p class="section-lead">Terms used in the code, the PRD and these notes.</p>
+  <table class="t-narrow">
+    <tbody>
+      <tr><td><strong>Attempt</strong></td><td>One team's play-through of five levels, practice or challenge. A MongoDB document.</td></tr>
+      <tr><td><strong>Role A / Role B</strong></td><td>The two seats in an attempt; each sees a different half of every clue. Named per theme (Hacker / Decoder, …).</td></tr>
+      <tr><td><strong>Clue half</strong></td><td><code>clueA</code> or <code>clueB</code> of a level: structured data with a display type.</td></tr>
+      <tr><td><strong>Mechanic</strong></td><td>A kind of puzzle (caesar, morse, …) with a generator and a solver.</td></tr>
+      <tr><td><strong>Template</strong></td><td>A theme's design for one level: mechanic, params, hint, reward rule, fallback.</td></tr>
+      <tr><td><strong>Pool</strong></td><td>A theme's list of words, riddles or items that generators pick from.</td></tr>
+      <tr><td><strong>Seed</strong></td><td>16 hex characters that, with the template, fully determine a generated level set.</td></tr>
+      <tr><td><strong>Fallback</strong></td><td>A hand-checked fixed level set used if generation fails.</td></tr>
+      <tr><td><strong>Reward / Board</strong></td><td>What a solved level adds to the team's board (a letter, digit or fact); the finale uses them.</td></tr>
+      <tr><td><strong>Fragment finale</strong></td><td>The last level: combine the earlier rewards in the right order.</td></tr>
+      <tr><td><strong>Carry-over</strong></td><td>A level that depends on an earlier level's result (Detective).</td></tr>
+      <tr><td><strong>Runtime</strong></td><td>The in-memory object per live attempt: queue, sockets, timers.</td></tr>
+      <tr><td><strong>Snapshot</strong></td><td>A player's full view of an attempt, sent on join, start and reconnect.</td></tr>
+      <tr><td><strong>Theme snapshot</strong></td><td>A copy of the theme's story, roles and texts stored on a challenge or attempt.</td></tr>
+      <tr><td><strong>Ack</strong></td><td>Socket.io acknowledgement: the server's reply to a client event.</td></tr>
+      <tr><td><strong>Window</strong></td><td>A challenge's <code>startsAt</code> – <code>endsAt</code>, when teams may start.</td></tr>
+      <tr><td><strong>Gate</strong></td><td>The acceptance check at the end of a phase, run on the hosted site.</td></tr>
+      <tr><td><strong>PRD</strong></td><td>Product Requirements Document: the specification this project implements.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

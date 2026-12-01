@@ -331,3 +331,22 @@ Newest entry last. Format: `### YYYY-MM-DD — <title>`, then what was done, the
 - `phase-6-polish` pushed, opened as PR #2, fast-forwarded into `main` and pushed; the branch was deleted locally and on `origin`. The push triggers the Render and Vercel redeploys.
 - Next (needs the user): check the redeploys; the hosted Phase 5 gate; the hosted Phase 6 gate (`docs/acceptance.md`, `docs/demo-script.md`).
 
+
+### 2026-11-28 — EL project report written
+
+- Filled the department format (`docs/MCA261IA_FASD_EL Report Format (1).docx`) in place and added the chapters: `docs/DuoSync_EL_Report.docx` and a Word-rendered `docs/DuoSync_EL_Report.pdf` (43 pages).
+- Front matter: cover with the project title, certificate, declaration, evaluation sheet widened to 4 student columns plus a Total row, contents with page numbers and a References row. The 4 students are placeholders (`[Student Name n]`, `[USN n]`). The template's "II Semester"/"Second Semester" were changed to III/Third to match its cover; course in-charge filled as Dr. R Savitha, Assistant Professor (the guide on the cover).
+- Chapters 1–8 follow the contents list; Chapter 6 (Certification) has placeholder tables and frames for 2 certificates per student. Five diagrams (MVC, architecture, data model, attempt states, answer sequence) drawn with matplotlib; seven screenshots from `docs/screenshots/`.
+- Acceptance results are reported as proven by automated tests (hosted Phase 6 walk-through still pending); load figures are marked as a local run.
+
+### 2026-12-01 — EL report: Certification chapter removed
+
+- At the user's request, removed Chapter 6 "Certification (2 Parts)" from `docs/DuoSync_EL_Report.docx`: its contents row and the whole chapter (table and certificate frames). Conclusion and Scope are now Chapters 6 and 7 (sections 7.1/7.2); contents renumbered and page numbers set to 31/32/33. PDF re-exported from Word (38 pages).
+- Left unchanged: the front-matter CERTIFICATE page (a different page) and the evaluation sheet's "5. Certification (2 Parts) — 20 marks" row, which is the department's marking scheme.
+
+### 2026-12-01 — SEE final report written
+
+- Built `docs/DuoSync_SEE_Report.docx` (+ Word-rendered `.pdf`, 36 pages) on top of the department's `docs/Report_format_SEE_LAB_FSAD.docx`: cover, certificate and contents filled in; the 8 chapters follow the format's contents list (Introduction … Conclusion) plus References. Content is reorganised from the EL report; one new figure (navigation flow).
+- Header/footer fix: the format typed them into the body with spaces and a fixed "page no 1". The report uses real Word header/footer on the body section only ("DuoSync: …" / "January 2027" above a rule; "Department of MCA, RVCE" / "Page N" with an automatic page number below a rule), numbering from 1 at Chapter 1; the front matter has none. The format's `titlePg` (which would blank the first body page's header) was dropped.
+- Placeholders left for the user: student names and USNs (cover yellow, certificate red), Table 8.1 contributions. Guide set to Dr. Savitha R (B section) as in the EL report; month January 2027, year 2026-2027.
+- Build scripts were in the session scratchpad (not kept in the repo).
